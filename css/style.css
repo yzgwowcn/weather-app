@@ -958,7 +958,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
   stroke-width: 5.2;
   stroke-linecap: round;
   filter: drop-shadow(0 0 8px rgba(255, 224, 152, .52));
-  transition: stroke-dasharray .7s cubic-bezier(.22, 1, .36, 1);
+  /* 动画由 animateDialSpring 逐帧更新，避免弧线二次插值落后于数字。 */
 }
 .probability-orb.unavailable .prob-arc { stroke: rgba(255, 255, 255, .22); filter: none; }
 .probability-orb strong {
@@ -2118,6 +2118,10 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
 @media (max-width: 420px) {
   .scene-time-btn { padding: 0 7px; }
   .days-btn { padding: 0 8px; }
+}
+@media (max-width: 360px) {
+  .sky-tooltip { min-width: 0; width: calc(100vw - 68px); }
+  .sky-tooltip-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* ============================================================

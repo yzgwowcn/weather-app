@@ -2,6 +2,7 @@
 // 并把渲染层输出的 weatherMood 应用到页面背景状态机。
 (() => {
   'use strict';
+  const REGION_STORAGE_KEY = 'regionMode';
   const state = { region: readRegion(), dest: null, days: DEFAULT_DAYS, bundle: null, selectedDate: null, skyView: 'ec', skyIndex: null, cloudPick: null, sunsetMode: 'sunset', sceneTime: 'auto', customDest: null, aiAnalyses: {}, aiStatus: 'idle', aiSeenDates: new Set() };
   state.dest = currentDestinations()[0];
   const destListEl = document.getElementById('dest-list');
@@ -51,7 +52,6 @@
   let typingTimer = null;
   let activePopoverTab = state.region;
   const gliderMemory = new Map();
-  let lastProb = null;
   let dialRaf = 0;
 
   function prefersReducedMotion() {
@@ -79,7 +79,17 @@
     return frames;
   }
 
-  // 液态弹性滑动胶囊指示器：基于 Web Animations API 驱动连续滑移，支持中途连点无缝接续
+  // 即使要替换整个结果区，也从上一帧实际位置接续。
+  function readGlider(container, key) {
+    const glider = container?.querySelector(':scope > .pill-glider.ready');
+    if (glider && glider.offsetWidth) {
+      const style = getComputedStyle(glider);
+      return { x: new DOMMatrixReadOnly(style.transform).m41, w: parseFloat(style.width) };
+    }
+    return gliderMemory.get(key);
+  }
+
+  // 液态弹性滑动胶囊指示器
   function syncPillGlider(container, opts = {}) {
     if (!container) return;
     const key = opts.key || container.id || '';
@@ -89,7 +99,6 @@
       if (glider) glider.classList.remove('ready');
       return;
     }
-    const existed = !!glider;
     if (!glider) {
       glider = document.createElement('span');
       glider.className = 'pill-glider';
@@ -98,19 +107,7 @@
     }
     container.classList.add('has-glider');
 
-    // 读取滑块当前真实屏幕位置（中途连续点击时从当前半空位置丝滑接续，绝不跳回起点）
-    let prev = key ? gliderMemory.get(key) : null;
-    if (existed && glider.classList.contains('ready')) {
-      const cRect = container.getBoundingClientRect();
-      const gRect = glider.getBoundingClientRect();
-      if (gRect.width > 1 && cRect.width > 1) {
-        const borderLeft = parseFloat(getComputedStyle(container).borderLeftWidth) || 0;
-        prev = {
-          x: gRect.left - cRect.left - borderLeft + container.scrollLeft,
-          w: gRect.width,
-        };
-      }
-    }
+    const prev = readGlider(container, key);
 
     const nextX = active.offsetLeft;
     const nextW = active.offsetWidth;
@@ -174,7 +171,7 @@
       return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
     };
     const step = (now) => {
-      const p = Math.min(1, (now - t0) / duration);
+      const p = Math.max(0, Math.min(1, (now - t0) / duration));
       const eased = easeOutBack(p);
       const val = Math.max(0, Math.min(100, start + (toProb - start) * eased));
       arc.setAttribute('stroke-dasharray', `${val.toFixed(1)} 100`);
@@ -187,11 +184,10 @@
         dialRaf = 0;
       }
     };
-    dialRaf = requestAnimationFrame(step);
+    step(t0);
   }
 
   // ---- 区域模式：海南（默认）/ 四川，localStorage 记忆，顶栏液态玻璃浮层切换 ----
-  const REGION_STORAGE_KEY = 'regionMode';
   function readRegion() {
     try {
       return localStorage.getItem(REGION_STORAGE_KEY) === 'sichuan' ? 'sichuan' : 'hainan';
@@ -360,6 +356,7 @@
       if (Number(button.dataset.days) >= 14) {
         button.title = loggedIn ? '' : '登录后可查看 14 天预报';
         button.setAttribute('aria-disabled', String(!loggedIn));
+        button.querySelector('.days-lock')?.classList.toggle('hidden', loggedIn);
       }
     });
     // 异常状态防御：未登录时若选中 14 天则强制回退 7 天
@@ -375,8 +372,11 @@
   function applySavedPrefs() {
     if (savedPrefsApplied) return;
     if (!isLoggedIn()) return;
-    savedPrefsApplied = true; // 在请求发出前置位：无论成败只应用一次，同时阻断 init/auth-change 重复请求与在途回调覆盖显式切换
+    savedPrefsApplied = true;
+    const initialDest = state.dest;
+    const userId = window.Auth.getUser().id;
     window.User.getPreferences().then(function (r) {
+      if (state.dest !== initialDest || window.Auth.getUser()?.id !== userId) return;
       if (!r.ok || !r.preferences) return;
       let changed = false;
       const region = r.preferences.default_region;
@@ -596,7 +596,8 @@
     renderModelTable();
   }
   function renderResult(options = {}) {
-    const oldScroll = resultEl.querySelector('.sky-scroll');
+    const oldScroll = resultEl.querySelector('.sky-view-pane:not([hidden]) .sky-scroll');
+    const fromProb = parseFloat(resultEl.querySelector('.probability-orb strong')?.textContent);
     const scrollLeft = oldScroll ? oldScroll.scrollLeft : 0;
     const oldRail = resultEl.querySelector('.date-rail-row');
     const railLeft = oldRail ? oldRail.scrollLeft : 0;
@@ -607,7 +608,8 @@
     const transition = options.transition || (options.stable ? '' : 'query');
     resultEl.dataset.transition = '';
     resultEl.innerHTML = renderWeatherApp(state.bundle, state.dest, state.days, state.selectedDate, {
-      skyView: state.skyView, skyIndex: state.skyIndex, aiAnalyses: state.aiAnalyses,
+      // 准星由下方 updateSkyCursor 恢复，避免静态和动态准星叠加。
+      skyView: state.skyView, aiAnalyses: state.aiAnalyses,
       aiStatus: state.aiStatus, aiSeenDates: state.aiSeenDates, sunsetMode: state.sunsetMode,
     });
     if (transition) {
@@ -630,8 +632,11 @@
     } else {
       RainFX.stop();
     }
-    const newScroll = resultEl.querySelector('.sky-scroll');
-    if (newScroll) newScroll.scrollLeft = scrollLeft;
+    const newScroll = resultEl.querySelector('.sky-view-pane:not([hidden]) .sky-scroll');
+    if (newScroll) {
+      newScroll.scrollLeft = scrollLeft;
+      newScroll.addEventListener('scroll', () => positionSkyTooltip(newScroll), { passive: true });
+    }
     const newRail = resultEl.querySelector('.date-rail-row');
     if (newRail) {
       // 恢复日期条横向滚动位置；选中日期时仅横向居中该 chip（只滚动 rail 容器，
@@ -647,16 +652,8 @@
     // 同步区块内分段胶囊滑块（EC/综合预报、晚霞/朝霞）
     syncPillGlider(resultEl.querySelector('.sky-heading .sky-switch'), { key: 'sky-switch', animate: transition === 'sky' });
     syncPillGlider(resultEl.querySelector('.sunset-switch'), { key: 'sunset-switch', animate: transition === 'sunset' });
-    // 60 刻度晴好环与数字轻弹性补间
-    const probText = resultEl.querySelector('.probability-orb strong')?.textContent || '';
-    const probMatch = probText.match(/(\d+)/);
-    const nextProb = probMatch ? Number(probMatch[1]) : null;
-    if (!options.stable && Number.isFinite(nextProb)) {
-      animateDialSpring(lastProb, nextProb, transition === 'query' || transition === 'days');
-      lastProb = nextProb;
-    } else if (Number.isFinite(nextProb)) {
-      lastProb = nextProb;
-    }
+    const nextProb = parseFloat(resultEl.querySelector('.probability-orb strong')?.textContent);
+    animateDialSpring(fromProb, nextProb, transition === 'query' || transition === 'days');
     // 恢复持久选中时刻的详情浮层；若未显式选中则轻亮当前日 14:00 节点（参考图浮窗效果）
     const activeChart = resultEl.querySelector('.sky-view-pane:not([hidden]) [data-sky-chart]');
     if (activeChart) {
@@ -666,8 +663,14 @@
       } else {
         const dates = state.bundle?.forecast?.daily?.time || [];
         const dayIdx = Math.max(0, dates.indexOf(state.selectedDate || dates[0]));
-        const defaultHit = activeChart.querySelector(`.sky-hit[data-index="${dayIdx * 24 + 14}"]`) || activeChart.querySelector('.sky-hit[data-index="14"]');
-        if (defaultHit) updateSkyCursor(activeChart, defaultHit);
+        const defaultHit = activeChart.querySelector(`.sky-hit[data-index="${dayIdx * 24 + 14}"]`);
+        if (defaultHit && newScroll) {
+          const x = Number(defaultHit.dataset.x);
+          if (transition.startsWith('date-')) newScroll.scrollLeft = Math.max(0, x - newScroll.clientWidth / 2);
+          if (x >= newScroll.scrollLeft && x < newScroll.scrollLeft + newScroll.clientWidth) {
+            updateSkyCursor(activeChart, defaultHit);
+          }
+        }
       }
     }
     // 恢复云量曲线持久选中（仅当展开区日期匹配时）
@@ -716,6 +719,7 @@
     if (!crosshair || !tooltip) return;
     const x = Number(hit.dataset.x);
     const d = hit.dataset;
+    chart.dataset.cursor = d.index;
     crosshair.style.transform = `translateX(${x}px)`;
     crosshair.classList.add('visible');
     [
@@ -746,18 +750,29 @@
         <span>降水 <b>${fmt(d.precip, 'mm')}</b></span>
         <span>风速 <b>${fmt(d.wind, 'km/h')}</b></span>
       </div>`;
-    const chartRect = chart.getBoundingClientRect();
+    tooltip.dataset.x = x;
+    positionSkyTooltip(chart.closest('.sky-scroll'));
+  }
+  function positionSkyTooltip(viewport) {
+    const tooltip = viewport?.querySelector('.sky-tooltip[data-x]');
+    if (!tooltip) return;
+    const x = Number(tooltip.dataset.x);
+    const visible = x >= viewport.scrollLeft && x < viewport.scrollLeft + viewport.clientWidth;
+    tooltip.classList.toggle('visible', visible);
+    if (!visible) return;
+    const minLeft = viewport.scrollLeft + 6;
     const tooltipWidth = tooltip.offsetWidth || 236;
-    const preferRight = x + 14 + tooltipWidth <= chartRect.width - 8;
-    const left = preferRight
-      ? Math.max(52, x + 14)
-      : Math.max(52, x - tooltipWidth - 14);
+    const maxLeft = viewport.scrollLeft + viewport.clientWidth - tooltipWidth - 6;
+    const left = Math.max(minLeft, Math.min(maxLeft, x + 14 <= maxLeft ? x + 14 : x - tooltipWidth - 14));
     tooltip.style.left = `${left}px`;
-    tooltip.classList.add('visible');
   }
   function hideSkyCursor(chart) {
     chart.querySelector('.sky-crosshair')?.classList.remove('visible');
-    chart.querySelector('.sky-tooltip')?.classList.remove('visible');
+    const tooltip = chart.querySelector('.sky-tooltip');
+    if (tooltip) {
+      tooltip.classList.remove('visible');
+      delete tooltip.dataset.x;
+    }
     chart.querySelectorAll('.sky-live-node').forEach((n) => n.classList.remove('visible'));
   }
   // 悬停/触控提示：云量曲线准星与数值卡（低云/中云/降雨量），不触发整页重渲染
@@ -831,8 +846,8 @@
     const transitionType = typeof reason === 'string' ? reason : 'query';
     // 登录门槛守卫：未登录时 14 天请求强制回退 7 天
     if (!isLoggedIn() && state.days >= 14) {
-      state.days = 7;
       applyDayAccess();
+      syncPillGlider(daysGroupEl, { key: 'days', animate: false });
     }
     const start = dateStr(0);
     const end = dateStr(state.days - 1);
@@ -846,9 +861,15 @@
     loadingEl.textContent = `正在汇集 ${state.dest.name} 附近的模型数据`;
     loadingEl.classList.remove('hidden');
     resultEl.setAttribute('aria-busy', 'true');
-    // 朝晚霞：先按首日的日落/日出方位算出扫描方位角，随主请求一起取回沿太阳方向的云量
-    const sunBearings = typeof Sunset !== 'undefined' && Sunset.scanBearings ? Sunset.scanBearings(state.dest, [start, end]) : null;
-    const bundle = await API.fetchBundle(state.dest, start, end, abortController.signal, sunBearings);
+    resultEl.inert = true;
+    let bundle;
+    try {
+      // 随主请求一起取回沿太阳方向的云量。
+      const sunBearings = typeof Sunset !== 'undefined' && Sunset.scanBearings ? Sunset.scanBearings(state.dest, [start, end]) : null;
+      bundle = await API.fetchBundle(state.dest, start, end, abortController.signal, sunBearings);
+    } catch {
+      bundle = { forecast: { error: '天气数据请求失败，请稍后重试。' } };
+    }
     if (seq !== requestSeq) return; // 过期响应丢弃
     state.bundle = bundle;
     state.selectedDate = null;
@@ -861,9 +882,10 @@
     queryBtnEl.disabled = false;
     queryBtnEl.classList.remove('is-spinning');
     resultEl.removeAttribute('aria-busy');
+    resultEl.inert = false;
     renderResult({ transition: transitionType });
     // AI 仅补充预设点的解释文案；天气主结果先展示，接口异常不阻断页面。
-    if (AIAnalysis.isPreset(state.dest) && !bundle.partialFallback &&
+    if (!bundle.forecast?.error && AIAnalysis.isPreset(state.dest) && !bundle.partialFallback &&
         !bundle.deterministic?.['ECMWF IFS']?.error && !bundle.ensembles?.['ECMWF IFS 集合']?.error) {
       loadAiAnalysis(seq, 0);
     }
@@ -916,6 +938,7 @@
       syncPillGlider(sceneTimeGroupEl, { key: 'scene', animate: false });
     });
     window.addEventListener('resize', () => {
+      positionSkyTooltip(resultEl.querySelector('.sky-view-pane:not([hidden]) .sky-scroll'));
       syncPillGlider(destListEl, { key: 'dest', animate: false });
       syncPillGlider(daysGroupEl, { key: 'days', animate: false });
       syncPillGlider(sceneTimeGroupEl, { key: 'scene', animate: false });
@@ -948,7 +971,10 @@
     });
     // 登录状态变化（登录/退出）：刷新 14 天门槛；登录后应用默认区域与默认城市（auth.js 异步初始化完成后触发）
     document.addEventListener('auth-change', function (e) {
+      const oldDays = state.days;
       applyDayAccess();
+      syncPillGlider(daysGroupEl, { key: 'days', animate: false });
+      if (oldDays !== state.days) query('days-left');
       if (e.detail && e.detail.user) applySavedPrefs();
     });
     // 设置面板保存默认城市后：立即切换目的地并重新查询
@@ -1095,13 +1121,13 @@
 
     // 点击委托：日期选择、天空剖面视图切换与朝霞/晚霞视图切换
     resultEl.addEventListener('click', (event) => {
-      const viewBtn = event.target.closest('[data-sky-view]');
+      if (resultEl.inert) return;
+      const viewBtn = event.target.closest('button[data-sky-view]');
       if (viewBtn) {
         const nextView = viewBtn.dataset.skyView;
         if (nextView === state.skyView) return;
         const switchEl = viewBtn.closest('.sky-switch');
-        const prevBtn = switchEl?.querySelector('.active');
-        if (prevBtn && prevBtn.offsetWidth) gliderMemory.set('sky-switch', { x: prevBtn.offsetLeft, w: prevBtn.offsetWidth });
+        gliderMemory.set('sky-switch', readGlider(switchEl, 'sky-switch'));
         state.skyView = nextView;
         renderResult({ stable: true, transition: 'sky' });
         return;
@@ -1111,8 +1137,7 @@
         const nextMode = sunsetBtn.dataset.sunsetMode === 'sunrise' ? 'sunrise' : 'sunset';
         if (nextMode === state.sunsetMode) return;
         const switchEl = sunsetBtn.closest('.sunset-switch');
-        const prevBtn = switchEl?.querySelector('.active');
-        if (prevBtn && prevBtn.offsetWidth) gliderMemory.set('sunset-switch', { x: prevBtn.offsetLeft, w: prevBtn.offsetWidth });
+        gliderMemory.set('sunset-switch', readGlider(switchEl, 'sunset-switch'));
         state.sunsetMode = nextMode;
         renderResult({ stable: true, transition: 'sunset' });
         return;
@@ -1125,6 +1150,7 @@
       if (nextDate === prevDate) return;
       const transition = nextDate > prevDate ? 'date-next' : 'date-prev';
       state.selectedDate = nextDate;
+      state.skyIndex = null;
       renderResult({ transition });
     });
 
@@ -1159,6 +1185,7 @@
     });
     // 键盘焦点：左右方向键在小时刻度间移动（天空剖面与云量曲线）
     resultEl.addEventListener('keydown', (event) => {
+      if (resultEl.inert) return;
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       if (!state.bundle) return;
       const skyChart = event.target.closest('[data-sky-chart]');
@@ -1166,17 +1193,14 @@
         event.preventDefault();
         const hits = skyChart.querySelectorAll('.sky-hit');
         if (!hits.length) return;
-        const current = state.skyIndex == null ? 0 : state.skyIndex;
+        const cursor = skyChart.dataset.cursor;
+        const current = Math.max(0, Array.from(hits).findIndex((hit) => hit.dataset.index === cursor));
         const next = event.key === 'ArrowRight' ? Math.min(hits.length - 1, current + 1) : Math.max(0, current - 1);
-        state.skyIndex = next;
-        renderResult();
-        const newChart = resultEl.querySelector('[data-sky-chart]');
-        newChart?.focus();
-        const newHits = newChart?.querySelectorAll('.sky-hit') || [];
-        if (newHits[next]) {
-          const scroll = newChart.closest('.sky-scroll');
-          if (scroll) scroll.scrollLeft = Math.max(0, Number(newHits[next].dataset.x) - scroll.clientWidth / 2);
-        }
+        const hit = hits[next];
+        state.skyIndex = Number(hit.dataset.index);
+        const scroll = skyChart.closest('.sky-scroll');
+        scroll.scrollLeft = Math.max(0, Number(hit.dataset.x) - scroll.clientWidth / 2);
+        updateSkyCursor(skyChart, hit);
         return;
       }
       const cloudChart = event.target.closest('[data-cloud-chart]');

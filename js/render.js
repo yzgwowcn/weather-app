@@ -38,7 +38,7 @@ function hourlyPeriodTemps(forecast, date, fallbackLow, fallbackHigh) {
     forecast.hourly.time.forEach((time, index) => {
       if (String(time).slice(0, 10) !== date) return;
       const hour = Number(String(time).slice(11, 13));
-      const temp = Number(forecast.hourly.temperature_2m[index]);
+      const temp = forecast.hourly.temperature_2m[index];
       if (!Number.isFinite(temp)) return;
       DAY_PERIODS.forEach((period, pi) => {
         if (period.hours.includes(hour)) buckets[pi].push(temp);
@@ -58,7 +58,7 @@ function hourlyTempMap(forecast) {
   const map = {};
   if (!forecast?.hourly?.time || !forecast.hourly.temperature_2m) return map;
   forecast.hourly.time.forEach((time, index) => {
-    const t = Number(forecast.hourly.temperature_2m[index]);
+    const t = forecast.hourly.temperature_2m[index];
     if (Number.isFinite(t)) map[String(time).slice(0, 16)] = Math.round(t);
   });
   return map;

@@ -87,6 +87,16 @@ const bundle = {
 const dest = { name: '三亚·亚龙湾', id: 'sanya', lat: 18.224, lon: 109.512, marine: true };
 
 const html = renderWeatherApp(bundle, dest, 3, null, {});
+// 缺测值跳过，真正的 0°C 仍要计入时段均温和云图。
+const hourly = structuredClone(bundle.forecast.hourly);
+hourly.temperature_2m[8] = null;
+hourly.temperature_2m[9] = 0;
+const temps = ctx.hourlyPeriodTemps({ hourly }, DAYS[0], 0, 31);
+const tempMap = ctx.hourlyTempMap({ hourly });
+if (temps[0] !== 14 || hourly.time[8] in tempMap || tempMap[hourly.time[9]] !== 0) {
+  console.error('Missing hourly temperature or real zero handled incorrectly');
+  process.exit(1);
+}
 const checks = ['ec-hero', 'verdict-badge good', 'EC 集合晴好率', '100%', '51 成员满足', 'sky-section', 'sky-svg', 'sky-hit', 'sky-view-btn', 'cross-section', 'cross-stat support', 'cross-stat oppose', 'cross-stat missing', 'date-rail', 'forecast-section', 'ECMWF 主运行'];
 for (const c of checks) {
   if (!html.includes(c)) { console.error('MISSING:', c); process.exit(1); }
