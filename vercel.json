@@ -13,5 +13,19 @@
       "source": "/_AMapService/:path*",
       "destination": "/api/amap?path=:path*"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/supabase-keepalive",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/supabase-keepalive",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/supabase-keepalive",
+      "schedule": "0 17 * * *"
+    }
   ]
 }

@@ -70,10 +70,15 @@ NODE_PATH="$(npm root -g)" node tests/e2e.check.js   # 端到端（真实 API + 
 | `SUPABASE_SECRET_KEY` | 推荐：Supabase `sb_secret_...` 服务端密钥；共享分析缓存读写，严禁注入前端 |
 | `SUPABASE_SERVICE_ROLE_KEY` | 兼容旧项目的 legacy service-role JWT；配置了新 secret key 时无需设置 |
 | `ALLOWED_ORIGINS` | 生产站点 host 白名单，建议必配 |
+| `CRON_SECRET` | 可选：Vercel Cron 与保活接口的 Bearer 鉴权密钥（未配置时默认仅放行 `vercel-cron/1.0` 请求并启用 5 分钟实例冷却） |
 
 `SUPABASE_URL` 已用于现有账户构建配置，同时也会由服务端函数读取。缺少任一服务端密钥时，AI 接口返回不可用，页面自动保留原规则分析。管理访问令牌（`sbp_...`）只用于 CLI/Management API，不可替代 `SUPABASE_SERVICE_ROLE_KEY`。
 
 `api/weather-analysis.mjs` 在 `vercel.json` 中配置 90 秒函数上限，其中 DeepSeek 最多等待 70 秒，剩余时间用于结果校验和 Supabase 写回。Vercel 当前默认启用 Fluid Compute；若项目手动关闭了该功能且套餐只允许 60 秒，请先在项目 Functions 设置中重新启用 Fluid Compute，避免部署配置或长请求被截断。
+
+### Supabase 免费版定时保活
+
+`vercel.json` 已配置每天 3 次（北京时间 01:00 / 09:00 / 17:00，各为独立每日定时任务，兼容 Vercel Hobby 套餐）调用 `GET /api/supabase-keepalive`，通过服务端密钥对既有表 `weather_ai_analyses` 发起极轻量只读查询（`select=id&limit=1`），避免 Supabase 免费版因长期无数据库活动进入暂停状态；不返回任何表数据，也无需额外执行数据库迁移。如需进一步加固鉴权或接入外部监控，可在 Vercel 环境变量补充 `CRON_SECRET`。
 
 ## 目录结构
 
@@ -87,6 +92,7 @@ weather-app/
 ├── api/
 │   ├── amap.mjs        # 高德 REST API 服务端代理（Vercel Function，serviceHost 代理，服务端注入 jscode）
 │   ├── weather-analysis.mjs  # 预设点 DeepSeek 分析（EC 数据版本触发 + Supabase 共享缓存）
+│   ├── supabase-keepalive.mjs # Supabase 免费版定时保活（Vercel Cron 触发，轻量只读查表）
 │   └── verify-turnstile.mjs  # Cloudflare Turnstile 服务端验证（Vercel Function，secret 仅服务端）
 ├── css/
 │   └── style.css       # 毛玻璃视觉系统 + 天气状态机 + reduced-motion + 响应式

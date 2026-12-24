@@ -1,5 +1,10 @@
 # 更新日志
 
+## v1.34（2026-12-24）
+
+### 运维与稳定性
+- **Supabase 免费版定时保活**：新增 `api/supabase-keepalive.mjs`，并在 `vercel.json` 配置每天 3 次（北京时间 01:00 / 09:00 / 17:00）Vercel Cron 定时对 `weather_ai_analyses` 执行极轻量只读查询，避免长期无访问时数据库自动暂停；支持 `CRON_SECRET` Bearer 鉴权，未配置时默认仅放行 `vercel-cron/1.0` 并启用 5 分钟实例冷却防刷
+
 ## v1.33（2026-10-21）
 
 ### 新功能
