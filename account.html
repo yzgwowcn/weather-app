@@ -6,50 +6,122 @@
   <title>我的账户 · 晴海</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
-    .auth-page { max-width: 420px; margin: 40px auto; padding: 0 16px; }
+    .auth-page { width: min(100%, 468px); margin: 40px auto; padding: 0 16px; }
     .auth-card {
-      background: rgba(255,255,255,0.08);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid transparent;
+      border-radius: 24px;
+      padding: 28px;
+      background: var(--glass-border);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--shadow-hero), var(--glass-highlight);
     }
-    .account-row { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 14px; }
-    .account-row .k { opacity: 0.75; flex-shrink: 0; }
-    .account-row .v { word-break: break-all; text-align: right; }
-    .account-row .v .link-btn { background: none; border: none; color: inherit; text-decoration: underline; cursor: pointer; font-size: 13px; opacity: 0.85; padding: 0; }
-    .uname-edit { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); }
-    .uname-edit label { display: block; font-size: 13px; margin-bottom: 6px; opacity: 0.85; }
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      top: -150px;
+      right: -85px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(125, 184, 255, .2), transparent 68%);
+      pointer-events: none;
+    }
+    .account-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, .1);
+      font-size: 14px;
+    }
+    .account-row .k { color: var(--muted); flex-shrink: 0; }
+    .account-row .v { word-break: break-all; text-align: right; color: var(--ink); font-weight: 550; }
+    .account-row .v .link-btn {
+      margin-left: 6px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(125, 184, 255, .14);
+      border: 1px solid rgba(125, 184, 255, .28);
+      color: #b8d9ff;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .account-row .v .link-btn:hover { background: rgba(125, 184, 255, .24); color: #fff; }
+    .uname-edit {
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(8, 18, 34, .32);
+    }
+    .uname-edit label { display: block; font-size: 12.5px; margin-bottom: 8px; color: var(--muted); line-height: 1.5; }
     .uname-edit input {
-      width: 100%; box-sizing: border-box; padding: 10px 12px; margin-bottom: 10px;
-      border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(0,0,0,0.25); color: inherit; font-size: 15px;
+      width: 100%;
+      min-height: 44px;
+      box-sizing: border-box;
+      padding: 10px 13px;
+      margin-bottom: 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      background: rgba(6, 15, 28, .44);
+      color: #fff;
+      font-size: 14.5px;
     }
-    .uname-edit input:focus { outline: none; border-color: rgba(255,255,255,0.5); }
+    .uname-edit input::placeholder { color: rgba(214, 228, 244, .56); }
+    .uname-edit input:focus { outline: none; border-color: rgba(140, 196, 255, .64); }
     #uname-save {
-      width: 100%; padding: 11px 0; margin-bottom: 8px; cursor: pointer;
-      border: none; border-radius: 8px; font-size: 15px;
-      background: linear-gradient(135deg, #f0b45a, #e08a3c); color: #1a1a1a; font-weight: 600;
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 0;
+      margin-bottom: 8px;
+      cursor: pointer;
+      border: none;
+      border-radius: 99px;
+      font-size: 14px;
+      background: linear-gradient(135deg, #f3c16a, #e29342);
+      color: #18202c;
+      font-weight: 700;
     }
+    #uname-save:hover { filter: brightness(1.06); }
     #uname-cancel {
-      width: 100%; padding: 11px 0; cursor: pointer;
-      border: none; border-radius: 8px; font-size: 15px;
-      background: rgba(255,255,255,0.14); color: inherit;
+      width: 100%;
+      min-height: 40px;
+      padding: 10px 0;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 99px;
+      font-size: 14px;
+      background: rgba(255, 255, 255, .08);
+      color: inherit;
     }
-    #uname-cancel:hover { background: rgba(255,255,255,0.22); }
-    .auth-msg { margin-top: 14px; font-size: 13px; min-height: 18px; }
-    .auth-msg.error { color: #ff8f8f; }
+    #uname-cancel:hover { background: rgba(255, 255, 255, .15); }
+    .auth-msg { margin-top: 14px; font-size: 13px; min-height: 18px; color: #96f3d1; }
+    .auth-msg.error { color: #ffb5ae; }
     .auth-submit {
-      width: 100%; padding: 11px 0; margin-top: 18px; cursor: pointer;
-      border: none; border-radius: 8px; font-size: 15px;
-      background: rgba(255,255,255,0.14); color: inherit;
+      width: 100%;
+      min-height: 44px;
+      padding: 11px 0;
+      margin-top: 18px;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 99px;
+      font-size: 14.5px;
+      font-weight: 650;
+      background: rgba(255, 255, 255, .09);
+      color: inherit;
+      transition: background .16s ease;
     }
-    .auth-submit:hover { background: rgba(255,255,255,0.22); }
-    .auth-hint { margin-top: 14px; font-size: 12px; opacity: 0.7; line-height: 1.6; }
-    .auth-back { display: inline-block; margin-top: 16px; font-size: 13px; opacity: 0.85; }
-    .auth-back a { color: inherit; }
+    .auth-submit:hover { background: rgba(255, 255, 255, .16); }
+    .auth-hint { margin-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .auth-back { display: inline-block; margin-top: 16px; font-size: 13px; opacity: .88; }
+    .auth-back a { color: inherit; text-decoration: none; }
+    .auth-back a:hover { color: #fff; text-decoration: underline; }
   </style>
 </head>
 <body data-mood="neutral">

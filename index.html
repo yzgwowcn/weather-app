@@ -28,8 +28,9 @@
       }, 10000);
     })();
   </script>
+  <canvas id="atmosphere-layer" aria-hidden="true"></canvas>
   <canvas id="rain-layer" aria-hidden="true"></canvas>
-  <!-- 区域示意地图背景：海南/四川风格化轮廓（DataV GeoAtlas 简化数据，非标准政区图），随区域模式切换；js/region-map.js 控制显隐与目的地光点 -->
+  <!-- 区域示意地图背景：保留为极轻氛围层，由 js/region-map.js 控制 -->
   <div id="region-map" aria-hidden="true">
     <svg id="region-map-hainan" class="region-map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="1082.91 -204.64 30.80 26.20" data-proj-scale="10" data-source="DataV GeoAtlas (示意地图, 非标准政区图)">
       <path class="region-shape" d="M1101.07 -200.27L1099.98 -199.80L1099.65 -199.94L1098.55 -199.84L1098.14 -199.93L1097.62 -199.81L1097.12 -200.17L1095.85 -199.88L1095.27 -199.43L1094.99 -198.73L1093.50 -198.99L1093.08 -199.18L1092.65 -199.05L1092.56 -198.67L1092.19 -198.56L1091.59 -197.91L1091.70 -197.37L1091.48 -197.05L1090.94 -196.90L1090.49 -196.20L1089.93 -195.87L1088.87 -194.90L1088.06 -194.51L1087.48 -193.92L1086.94 -193.87L1086.45 -193.49L1086.06 -192.65L1085.91 -191.42L1085.98 -190.56L1086.30 -190.03L1086.38 -189.25L1085.96 -188.72L1085.93 -188.09L1086.60 -187.17L1086.64 -186.73L1086.41 -185.65L1086.45 -184.87L1086.58 -184.63L1088.81 -184.17L1089.56 -183.07L1090.07 -183.23L1091.08 -183.24L1091.39 -182.68L1092.88 -182.65L1093.56 -182.15L1094.41 -181.99L1094.63 -181.77L1095.27 -181.69L1095.62 -181.44L1096.38 -181.72L1097.26 -181.78L1097.50 -181.93L1097.83 -183.38L1099.20 -183.76L1100.00 -183.60L1100.71 -183.76L1100.91 -183.99L1101.17 -185.07L1102.46 -186.10L1103.29 -186.43L1103.68 -186.32L1104.95 -186.50L1105.01 -187.53L1105.78 -187.85L1106.19 -191.52L1106.77 -192.86L1107.07 -193.20L1107.30 -193.79L1107.81 -193.96L1108.44 -194.50L1109.21 -195.53L1110.71 -196.29L1110.44 -197.64L1109.70 -200.10L1109.41 -200.29L1108.72 -200.12L1108.09 -200.36L1107.78 -200.68L1107.45 -200.74L1107.17 -201.49L1106.87 -201.64L1106.56 -201.34L1105.62 -201.10L1105.27 -200.75L1103.87 -201.13L1103.18 -201.09L1102.93 -200.60L1102.43 -200.78L1101.44 -200.74L1101.07 -200.27Z"/>
@@ -37,7 +38,6 @@
     <svg id="region-map-sichuan" class="region-map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="970.62 -346.12 117.85 88.67" data-proj-scale="10" data-source="DataV GeoAtlas (示意地图, 非标准政区图)">
       <path class="region-shape" d="M1018.40 -260.82L1018.35 -260.46L1019.23 -261.08L1021.08 -260.68L1022.57 -262.20L1025.52 -263.62L1026.29 -263.37L1026.01 -262.49L1026.75 -262.05L1028.80 -263.66L1029.76 -263.41L1029.90 -264.83L1030.57 -265.28L1029.92 -267.75L1028.96 -269.13L1028.71 -270.28L1029.14 -271.35L1028.82 -272.93L1029.41 -274.06L1029.85 -273.67L1031.45 -274.26L1032.18 -275.62L1032.94 -275.65L1032.80 -276.18L1034.90 -277.97L1035.03 -279.10L1035.63 -279.78L1035.17 -279.65L1034.88 -280.32L1034.32 -280.41L1034.55 -281.24L1036.32 -282.60L1037.21 -282.02L1038.70 -283.01L1037.82 -285.25L1038.51 -286.67L1039.42 -286.03L1040.96 -286.03L1042.41 -286.61L1043.15 -286.16L1043.74 -286.49L1044.25 -286.27L1043.57 -285.56L1042.48 -285.28L1042.90 -283.15L1043.85 -283.30L1044.62 -282.42L1044.02 -282.03L1044.52 -281.74L1044.51 -281.16L1043.77 -280.52L1042.99 -280.44L1045.81 -278.42L1048.73 -279.06L1049.81 -280.63L1050.59 -280.98L1051.77 -280.67L1051.84 -279.96L1052.71 -279.96L1052.45 -278.23L1053.14 -278.19L1052.74 -277.95L1053.10 -277.06L1054.77 -277.75L1056.43 -276.60L1060.64 -277.77L1062.25 -277.61L1063.42 -278.20L1063.05 -278.99L1063.28 -279.58L1062.46 -280.12L1062.67 -280.67L1062.07 -281.34L1061.22 -281.67L1060.37 -281.11L1059.45 -281.44L1058.95 -281.20L1058.61 -281.60L1058.89 -282.38L1058.23 -283.07L1057.86 -283.36L1057.30 -282.72L1056.40 -283.24L1056.28 -285.08L1057.47 -286.16L1057.58 -285.90L1059.06 -286.11L1058.89 -286.71L1059.36 -286.82L1059.68 -287.62L1061.03 -286.36L1061.66 -286.36L1061.92 -285.78L1063.79 -284.80L1062.52 -287.86L1062.65 -288.46L1062.07 -289.05L1060.49 -289.06L1060.01 -289.74L1059.10 -289.00L1057.98 -289.36L1057.30 -290.99L1057.52 -291.30L1057.04 -291.76L1057.16 -292.91L1056.67 -292.53L1054.76 -292.79L1054.66 -293.22L1054.20 -293.14L1054.27 -294.19L1053.24 -294.49L1052.90 -295.53L1053.22 -296.10L1053.81 -296.28L1053.90 -296.77L1054.76 -296.75L1054.80 -297.16L1055.39 -296.95L1056.11 -298.37L1057.36 -298.61L1057.03 -299.25L1057.46 -300.34L1055.98 -301.09L1055.70 -301.34L1055.97 -301.57L1055.37 -301.52L1055.58 -301.96L1056.42 -301.86L1056.25 -302.76L1057.24 -302.55L1057.15 -303.23L1058.18 -304.37L1058.46 -303.92L1060.32 -303.72L1061.71 -303.05L1061.80 -302.33L1062.46 -301.96L1064.28 -302.54L1064.08 -302.76L1064.50 -302.98L1066.11 -302.93L1066.42 -302.47L1066.11 -302.28L1067.32 -300.27L1069.14 -300.26L1069.77 -300.88L1070.59 -300.43L1072.20 -302.13L1075.15 -306.42L1074.24 -307.41L1074.98 -308.09L1074.81 -308.37L1076.31 -308.18L1077.17 -308.88L1077.64 -308.17L1078.52 -307.93L1079.55 -308.73L1079.92 -309.03L1079.45 -309.23L1079.44 -309.89L1080.53 -310.41L1080.09 -311.08L1080.89 -312.06L1080.19 -312.45L1081.86 -313.38L1081.54 -313.71L1082.24 -314.49L1081.90 -314.91L1083.44 -315.12L1084.03 -316.04L1085.46 -316.67L1085.06 -317.33L1085.35 -317.58L1083.41 -318.64L1082.59 -319.67L1083.69 -319.87L1083.29 -320.19L1083.62 -320.36L1083.44 -320.64L1084.50 -320.74L1083.69 -321.73L1084.79 -321.82L1085.07 -322.46L1084.72 -322.71L1083.12 -322.32L1082.49 -322.74L1081.80 -322.22L1080.19 -322.12L1079.79 -321.46L1078.36 -322.23L1076.80 -323.98L1075.33 -323.84L1074.57 -324.18L1074.36 -325.30L1073.78 -325.39L1072.64 -324.03L1072.31 -324.16L1070.80 -325.42L1071.08 -326.01L1070.67 -327.09L1067.82 -327.01L1067.79 -327.37L1067.33 -327.39L1066.63 -326.91L1064.52 -326.60L1064.21 -326.17L1063.51 -326.72L1061.20 -327.20L1060.62 -327.67L1060.94 -328.24L1060.22 -328.58L1060.12 -328.30L1058.31 -328.26L1058.23 -327.72L1055.96 -326.99L1054.56 -329.33L1053.81 -328.79L1054.49 -327.33L1052.98 -326.57L1052.20 -326.66L1051.44 -326.01L1050.30 -326.50L1048.82 -326.01L1048.21 -326.63L1047.40 -326.35L1046.36 -326.69L1042.94 -328.36L1042.86 -329.39L1043.78 -329.53L1044.26 -330.11L1043.38 -330.38L1043.77 -331.07L1043.04 -333.05L1043.98 -332.97L1044.20 -333.27L1042.96 -333.33L1042.71 -333.93L1042.21 -334.05L1041.56 -335.47L1041.69 -336.12L1040.52 -336.85L1037.78 -336.59L1036.33 -337.22L1035.20 -336.79L1035.49 -337.40L1035.06 -338.10L1034.32 -337.51L1033.50 -337.43L1032.50 -338.14L1031.61 -338.07L1031.81 -339.01L1031.23 -339.42L1031.57 -339.99L1031.19 -340.40L1031.78 -340.80L1031.22 -341.13L1031.00 -341.82L1029.73 -342.05L1029.13 -343.12L1025.98 -341.48L1026.56 -341.13L1026.49 -340.80L1024.39 -340.87L1023.91 -339.71L1021.36 -339.65L1022.53 -338.62L1022.39 -337.89L1023.24 -337.55L1022.84 -337.23L1023.42 -337.21L1023.14 -336.69L1023.45 -336.07L1024.78 -335.43L1024.46 -335.31L1024.62 -334.50L1023.70 -333.94L1022.63 -334.17L1021.87 -333.33L1022.03 -332.23L1021.11 -332.86L1020.90 -332.05L1019.36 -331.87L1018.66 -331.03L1018.26 -331.20L1018.41 -331.89L1017.68 -332.63L1018.76 -333.14L1019.46 -334.43L1018.44 -336.02L1018.30 -335.55L1017.70 -335.45L1017.76 -334.54L1016.96 -334.34L1016.63 -333.82L1016.49 -333.25L1017.40 -332.69L1016.34 -331.02L1014.86 -332.27L1014.03 -332.25L1013.81 -331.54L1012.97 -332.62L1011.84 -332.70L1011.28 -332.24L1011.84 -329.84L1011.29 -329.90L1011.24 -329.10L1012.38 -328.28L1011.90 -326.87L1011.12 -326.37L1010.77 -326.83L1009.32 -326.01L1006.92 -326.78L1007.18 -326.17L1006.66 -326.24L1006.68 -325.24L1005.45 -325.70L1004.20 -327.32L1003.79 -326.98L1004.01 -327.56L1003.34 -327.18L1002.64 -327.43L1002.10 -326.06L1001.10 -326.39L1001.23 -328.37L1000.30 -328.96L1000.38 -329.29L999.57 -329.48L999.03 -330.47L998.51 -329.42L997.75 -329.52L997.86 -328.62L997.18 -327.32L995.57 -328.40L993.76 -329.00L992.69 -328.79L991.79 -330.45L988.61 -331.50L988.08 -332.65L987.59 -332.78L987.79 -333.72L987.34 -334.10L987.25 -335.06L986.48 -335.49L986.18 -336.37L986.57 -336.47L984.07 -338.67L984.41 -339.81L984.02 -340.88L982.10 -340.79L980.28 -341.23L979.45 -341.99L978.11 -342.07L976.67 -341.28L977.02 -340.37L976.59 -340.12L976.34 -339.19L973.95 -338.89L973.69 -338.24L974.23 -337.55L974.16 -336.06L975.25 -335.76L975.12 -335.19L975.53 -334.66L977.50 -333.97L976.22 -333.36L975.75 -332.21L974.88 -331.68L975.42 -330.36L974.98 -330.22L975.24 -329.89L973.62 -329.42L974.24 -327.05L976.99 -325.37L980.24 -324.53L982.19 -323.42L982.19 -322.34L984.35 -320.08L984.16 -318.30L986.21 -315.90L988.87 -313.75L987.80 -312.51L986.93 -313.33L986.33 -313.32L986.05 -311.84L986.75 -311.54L988.06 -309.96L987.82 -308.91L989.64 -307.32L989.06 -306.83L989.82 -301.83L990.45 -300.80L990.68 -299.31L989.92 -296.63L990.52 -295.64L990.69 -292.97L991.15 -292.42L991.04 -288.14L991.84 -285.89L991.76 -284.01L994.02 -281.51L993.93 -283.18L994.37 -283.99L994.03 -285.46L994.63 -285.49L994.97 -286.16L995.41 -286.24L995.32 -286.80L996.16 -287.42L996.26 -288.15L997.20 -288.45L997.33 -287.20L999.62 -285.62L999.90 -284.77L1000.75 -284.24L1000.54 -283.77L1001.73 -283.21L1001.68 -282.21L1000.33 -281.85L1000.21 -281.47L1001.96 -279.37L1001.70 -279.08L1003.09 -278.59L1003.00 -277.36L1003.75 -277.55L1004.43 -278.66L1005.46 -278.09L1006.80 -279.24L1007.07 -278.01L1007.89 -276.84L1008.48 -276.71L1008.28 -276.16L1008.55 -276.24L1009.12 -275.22L1009.01 -274.53L1009.37 -274.69L1010.20 -273.44L1010.60 -271.99L1011.70 -271.96L1011.37 -270.22L1012.65 -269.56L1012.68 -269.03L1013.65 -268.84L1014.00 -268.40L1013.58 -267.71L1013.90 -267.23L1014.57 -267.30L1014.66 -267.87L1015.13 -267.69L1014.55 -267.04L1014.62 -266.07L1014.00 -266.05L1014.07 -265.56L1016.36 -263.96L1016.60 -263.11L1015.97 -263.03L1015.94 -262.62L1016.30 -262.25L1017.36 -262.20L1018.40 -260.82Z"/>
     </svg>
-  <!-- 精细区划轮廓（LOD 定位视图）：选择预设目的地后放大展示其所在市/县，DataV GeoAtlas 简化数据，非标准政区图 -->
     <svg id="region-map-detail-460200" class="region-map-svg region-map-detail" xmlns="http://www.w3.org/2000/svg" viewBox="1086.32 -189.23 14.78 10.80" data-proj-scale="10" data-adcode="460200" data-name="三亚市" data-source="DataV GeoAtlas (示意地图, 非标准政区图)">
   <path class="region-shape" d="M1091.88 -184.55L1091.67 -184.51L1091.51 -184.66L1091.18 -184.58L1091.08 -184.63L1090.86 -184.46L1090.73 -184.52L1090.64 -184.35L1090.51 -184.37L1090.15 -184.23L1090.04 -184.00L1089.83 -183.89L1089.32 -183.35L1089.48 -183.10L1089.94 -183.13L1090.15 -183.25L1091.18 -183.22L1091.25 -183.16L1091.39 -182.68L1091.48 -182.62L1092.88 -182.65L1093.13 -182.56L1093.56 -182.15L1094.41 -181.99L1094.56 -181.91L1094.67 -181.73L1095.23 -181.71L1095.62 -181.44L1095.96 -181.47L1096.45 -181.74L1097.08 -181.73L1097.41 -181.85L1097.50 -181.93L1097.83 -183.37L1098.05 -183.48L1097.91 -184.00L1097.85 -184.03L1097.92 -184.05L1097.85 -184.30L1098.05 -184.43L1098.11 -184.66L1097.98 -184.86L1097.78 -184.93L1097.81 -185.11L1097.76 -185.24L1097.62 -185.25L1097.60 -185.03L1097.25 -184.93L1097.27 -184.73L1097.13 -184.65L1097.08 -184.48L1097.11 -184.27L1096.96 -184.36L1096.89 -184.26L1096.90 -184.13L1096.79 -184.06L1096.84 -183.96L1096.58 -183.91L1096.43 -183.94L1096.38 -184.01L1096.02 -183.88L1095.88 -183.96L1095.78 -183.89L1095.63 -183.96L1095.47 -183.94L1095.14 -184.36L1095.20 -184.34L1095.27 -184.46L1095.21 -184.56L1095.26 -184.79L1095.37 -184.91L1095.35 -185.31L1095.09 -185.40L1095.03 -185.55L1094.56 -185.57L1094.37 -185.69L1094.23 -185.63L1094.24 -185.74L1094.07 -186.04L1094.05 -186.23L1093.94 -186.21L1093.70 -185.94L1093.33 -185.75L1093.14 -185.48L1093.20 -185.30L1093.13 -185.17L1092.95 -185.13L1092.92 -185.29L1092.80 -185.32L1092.71 -185.46L1092.50 -185.58L1092.33 -185.51L1092.04 -185.53L1091.86 -185.15L1091.95 -184.84L1091.95 -184.69L1091.85 -184.59L1091.88 -184.55Z"/>
     </svg>
@@ -63,37 +63,95 @@
   <path class="region-shape" d="M1034.33 -308.78L1034.32 -308.74L1034.71 -308.68L1034.79 -308.55L1034.97 -308.56L1035.04 -308.43L1035.42 -308.36L1035.49 -308.19L1035.61 -308.24L1035.82 -308.10L1035.93 -308.11L1036.00 -307.96L1036.10 -307.89L1036.04 -307.72L1036.11 -307.62L1036.81 -307.74L1037.04 -307.67L1037.17 -307.49L1037.30 -307.50L1037.16 -308.14L1037.01 -308.35L1036.88 -308.83L1036.94 -308.84L1037.16 -308.61L1037.28 -308.64L1037.36 -308.78L1037.61 -308.84L1037.48 -308.98L1037.59 -309.05L1037.67 -309.23L1037.66 -309.52L1037.83 -309.62L1037.83 -309.80L1037.75 -309.82L1037.66 -310.00L1037.51 -310.14L1037.54 -310.29L1037.40 -310.60L1037.27 -310.69L1037.85 -310.83L1037.67 -310.85L1037.64 -311.02L1037.48 -311.15L1037.35 -311.48L1037.40 -311.64L1037.21 -311.68L1036.97 -311.89L1036.85 -312.10L1036.96 -312.43L1037.21 -312.68L1037.23 -312.80L1037.09 -313.02L1037.14 -313.09L1037.11 -313.18L1036.95 -313.38L1036.97 -313.49L1036.79 -313.67L1036.57 -313.50L1036.44 -313.53L1036.27 -313.44L1036.05 -313.51L1035.95 -313.42L1035.70 -313.38L1035.70 -313.12L1035.80 -312.91L1035.69 -312.62L1035.81 -312.47L1035.77 -312.16L1035.83 -311.91L1035.65 -311.75L1035.57 -311.49L1035.26 -311.01L1035.29 -310.90L1035.20 -310.80L1035.20 -310.64L1035.05 -310.41L1035.17 -310.30L1035.18 -309.73L1035.07 -309.71L1034.65 -309.42L1034.55 -309.25L1034.51 -308.93L1034.33 -308.78Z"/>
     </svg>
   </div>
-  <header class="site-header">
+
+  <!-- 一体式悬浮液态玻璃顶栏（参考图主视觉：品牌 · 地区切换 · 本区海湾胶囊 · 模型遥测 · 搜索/地图/坐标 · 社交与账户） -->
+  <header class="site-header workspace" aria-label="顶部导航与查询控制">
     <div class="site-header-inner">
-      <a class="brand" href="#top" aria-label="晴海首页"><span class="brand-mark">◐</span>晴海</a>
-      <button type="button" id="region-toggle" class="region-toggle" aria-label="切换到四川省">切换到四川省</button>
-      <a class="xhs-link" href="https://xhslink.cn/m/4BS8N8iCK3F" target="_blank" rel="noopener" aria-label="我的小红书主页 · 海南旅行天气判断">
-        <img class="xhs-logo" src="assets/xhs-logo.png" alt="" width="205" height="96" aria-hidden="true">
-        <span class="xhs-brand">海南旅行天气判断</span>
-        <i class="xhs-sep" aria-hidden="true"></i>
-        <span class="xhs-sub">我的小红书</span>
-      </a>
-      <!-- 中部预留区：未来跳转/下拉列表入口（桌面端撑开三栏布局，移动端隐藏） -->
-      <div class="header-center" aria-hidden="true"></div>
-      <!-- 右侧：移动端汉堡入口（桌面端隐藏） -->
-      <button type="button" class="hamburger-btn" id="account-hamburger" aria-label="账户菜单" aria-haspopup="true" aria-expanded="false">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-      </button>
+      <div class="header-left">
+        <a class="brand" href="#top" aria-label="晴海首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v2"/><path d="M5.6 6.6l1.4 1.4"/><path d="M18.4 6.6l-1.4 1.4"/><path d="M7 14a5 5 0 0 1 10 0"/><path d="M3 14h18"/><path d="M5 17.5h14"/><path d="M8 20.5h8"/></svg>
+          </span>
+          <span class="brand-text">晴海</span>
+        </a>
+        <button type="button" id="region-toggle" class="region-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="region-popover" aria-label="切换地区或查看收藏">
+          <span class="region-toggle-dot" aria-hidden="true"></span>
+          <span id="region-toggle-label">海南</span>
+          <svg class="region-toggle-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="header-dest-wrap">
+        <div id="dest-list" class="dest-list dest-track" role="group" aria-label="选择目的地"></div>
+      </div>
+
+      <div class="header-right">
+        <div class="model-table" id="model-table" role="group" aria-label="各模型数据时效">
+          <div class="model-row placeholder"><span>模型加载中</span></div>
+        </div>
+        <div class="location-search">
+          <div class="location-search-row">
+            <input type="search" id="location-search" class="location-search-input" placeholder="搜索任意地点…" autocomplete="off" aria-label="搜索任意地点">
+            <button type="button" id="map-btn" class="map-btn" disabled title="地图选点（高德）" aria-label="地图选点"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.5v11"/><path d="M9 7.5v11"/></svg></button>
+            <button type="button" id="coord-toggle" class="coord-toggle" aria-expanded="false" title="手动输入经纬度" aria-label="经纬度选点"><i data-lucide="crosshair"></i></button>
+          </div>
+          <div id="coord-input" class="coord-input hidden" aria-label="手动输入经纬度">
+            <input type="number" id="coord-lat" class="coord-field" placeholder="纬度 如 18.50" min="-90" max="90" step="0.0001" inputmode="decimal" aria-label="纬度">
+            <input type="number" id="coord-lon" class="coord-field" placeholder="经度 如 110.03" min="-180" max="180" step="0.0001" inputmode="decimal" aria-label="经度">
+            <label class="coord-gcj"><input type="checkbox" id="coord-is-gcj"> 高德坐标自动换算</label>
+            <button type="button" id="coord-confirm" class="coord-confirm">查询坐标</button>
+          </div>
+          <ul id="search-results" class="search-results hidden" role="listbox" aria-label="搜索结果"></ul>
+        </div>
+        <a class="xhs-link" href="https://xhslink.cn/m/4BS8N8iCK3F" target="_blank" rel="noopener" aria-label="我的小红书主页 · 海南旅行天气判断" title="我的小红书主页">
+          <img class="xhs-logo" src="assets/xhs-logo.png" alt="" width="205" height="96" aria-hidden="true">
+          <span class="xhs-brand">小红书</span>
+        </a>
+        <button type="button" class="hamburger-btn" id="account-hamburger" aria-label="账户与设置" aria-haspopup="true" aria-expanded="false">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </button>
+      </div>
     </div><!-- /site-header-inner -->
   </header>
+
+  <!-- 多地区与收藏切换浮层（桌面端 Spotlight 液态玻璃浮层，移动端底部圆角抽屉） -->
+  <div id="region-popover-mask" class="region-popover-mask hidden" aria-hidden="true"></div>
+  <div id="region-popover" class="region-popover hidden" role="dialog" aria-label="切换地区与我的收藏">
+    <div class="region-popover-head">
+      <div>
+        <strong class="region-popover-title">探索地区与收藏</strong>
+        <p class="region-popover-sub" id="region-popover-sub">海南主推海湾与离岛，或一键切换到其他旅行专题区</p>
+      </div>
+      <button type="button" class="panel-close" id="region-popover-close" aria-label="关闭地区面板">✕</button>
+    </div>
+    <div class="region-tabs" id="region-tabs" role="tablist" aria-label="地区分类">
+      <button type="button" class="region-tab active" role="tab" aria-selected="true" data-region-tab="hainan">海南 · 主推</button>
+      <button type="button" class="region-tab" role="tab" aria-selected="false" data-region-tab="sichuan">四川</button>
+      <button type="button" class="region-tab" role="tab" aria-selected="false" data-region-tab="favorites">我的收藏 <span id="fav-count-badge" class="fav-count-badge hidden">0</span></button>
+    </div>
+    <div id="region-popover-presets" class="region-popover-presets">
+      <div id="region-popover-grid" class="region-popover-grid"></div>
+    </div>
+    <div id="region-popover-favs" class="region-popover-favs hidden">
+      <div id="fav-list" class="fav-list"></div>
+    </div>
+    <div class="region-popover-foot">
+      <span>想查全国或全球其他城市？</span>
+      <button type="button" id="region-popover-search-go" class="region-popover-link">去搜索任意地点 ↗</button>
+    </div>
+  </div>
+
   <div class="page-shell">
-    <!-- 账户面板（body 层：避免被移动端 header 隐藏子树影响） + 遮罩 -->
+    <!-- 账户面板（body 层） + 遮罩 -->
     <div id="account-panel" class="account-panel hidden" role="dialog" aria-label="账户与设置">
       <div class="panel-head">
         <span class="panel-title">账户与设置</span>
         <button type="button" class="panel-close" id="panel-close" aria-label="关闭面板">✕</button>
       </div>
-      <!-- 未登录：登录引导 -->
       <div id="panel-guest" class="panel-guest hidden">
         <p class="panel-guest-tip">登录后可解锁 14 天预报、收藏与偏好设置</p>
         <a class="panel-btn panel-btn-primary" href="auth.html">登录 / 注册</a>
       </div>
-      <!-- 已登录：账户详情 + 设置 -->
       <div id="panel-user">
         <div class="panel-section">
           <div class="panel-row"><span class="k">邮箱</span><span class="v" id="panel-email">—</span></div>
@@ -138,60 +196,35 @@
     </aside>
 
     <main id="top">
-      <section class="intro">
-        <div class="intro-lead">
-          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>WEATHER INTELLIGENCE · HAINAN<span class="eyebrow-line" aria-hidden="true"></span></p>
-          <h1>看见晴天<span class="punct">，</span><br><em>再出发<span class="punct">。</span></em></h1>
+      <!-- 极简透明状态控制带：零厚重边框，把上半屏天空完全留给主结论 -->
+      <section class="ambient-strip" aria-label="视图与范围控制">
+        <div class="ambient-strip-left">
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>WEATHER INTELLIGENCE · HAINAN</p>
+          <span class="strip-sep" aria-hidden="true">·</span>
+          <p class="intro-copy">看见晴天，再出发</p>
+          <button type="button" id="return-hainan-btn" class="return-home-btn hidden">↩ 回到海南</button>
+          <p class="source-status" id="data-status" role="status"><span class="status-dot" aria-hidden="true"></span><span class="status-text">同步中</span></p>
         </div>
-        <div class="intro-aside">
-          <p class="intro-copy">以日间云量为主，结合降水、风力与各家模型的分歧，挑出海边适合出发的晴天窗口。</p>
-          <div class="intro-source">
-            <p class="source-line">EC 集合 51 成员 · GFS / JMA / CMA 交叉验证</p>
-            <p class="source-status" id="data-status" role="status"><span class="status-dot" aria-hidden="true"></span><span class="status-text">数据：尚未查询</span></p>
-            <div class="model-table" id="model-table" role="group" aria-label="各模型数据时效">
-              <div class="model-row placeholder"><span>查询后显示各模型数据时效</span></div>
-            </div>
+        <div class="ambient-strip-right">
+          <div class="scene-time-group" id="scene-time-group" role="group" aria-label="背景天色时段示意">
+            <button type="button" class="scene-time-btn active" data-scene-time="auto" aria-pressed="true" title="随北京时间与所选日期自动示意">自动</button>
+            <button type="button" class="scene-time-btn" data-scene-time="dawn" aria-pressed="false">晨曦</button>
+            <button type="button" class="scene-time-btn" data-scene-time="day" aria-pressed="false">晴昼</button>
+            <button type="button" class="scene-time-btn" data-scene-time="golden" aria-pressed="false">日落</button>
+            <button type="button" class="scene-time-btn" data-scene-time="night" aria-pressed="false">星夜</button>
           </div>
-        </div>
-      </section>
-
-      <section class="workspace" aria-label="查询控制">
-        <div class="workspace-section destination-field">
-          <span class="field-label">目的地</span>
-          <div id="dest-list" class="dest-list" role="group" aria-label="选择目的地"></div>
-          <div class="dest-tools">
-            <button type="button" id="map-btn" class="map-btn" disabled title="在地图上点选任意位置（需配置高德 Key）"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.5v11"/><path d="M9 7.5v11"/></svg>地图选点</button>
-            <div class="location-search">
-            <div class="location-search-row">
-              <input type="search" id="location-search" class="location-search-input" placeholder="搜索任意地点（如 杭州、大理、大阪）" autocomplete="off" aria-label="搜索任意地点">
-              <button type="button" id="coord-toggle" class="coord-toggle" aria-expanded="false" title="手动输入经纬度选点"><i data-lucide="crosshair"></i> 坐标</button>
-            </div>
-            <div id="coord-input" class="coord-input hidden" aria-label="手动输入经纬度">
-              <input type="number" id="coord-lat" class="coord-field" placeholder="纬度 如 18.50" min="-90" max="90" step="0.0001" inputmode="decimal" aria-label="纬度">
-              <input type="number" id="coord-lon" class="coord-field" placeholder="经度 如 110.03" min="-180" max="180" step="0.0001" inputmode="decimal" aria-label="经度">
-              <label class="coord-gcj"><input type="checkbox" id="coord-is-gcj"> 坐标来自高德地图（自动换算）</label>
-              <button type="button" id="coord-confirm" class="coord-confirm">查询此坐标</button>
-            </div>
-            <ul id="search-results" class="search-results hidden" role="listbox" aria-label="搜索结果"></ul>
-          </div>
-          </div>
-        </div>
-        <div class="workspace-section horizon-field">
-          <span class="field-label">预报范围</span>
           <div id="days-group" class="days-group" role="group" aria-label="选择预报范围">
-            <button type="button" class="days-btn" data-days="3">3 天</button>
-            <button type="button" class="days-btn active" data-days="7">7 天</button>
-            <button type="button" class="days-btn" data-days="14">14 天</button>
+            <button type="button" class="days-btn" data-days="3">3天</button>
+            <button type="button" class="days-btn active" data-days="7">7天</button>
+            <button type="button" class="days-btn" data-days="14">14天<span class="days-lock" aria-hidden="true">🔒</span></button>
           </div>
+          <button type="button" id="fav-add" class="fav-add" title="收藏当前位置" aria-label="收藏当前位置"><i data-lucide="star"></i></button>
+          <button type="button" id="open-favs-btn" class="fav-drawer-btn" title="我的收藏与全部地区" aria-label="打开收藏夹"><i data-lucide="bookmark"></i></button>
+          <button id="query-btn" class="query-btn" type="button" title="刷新最新模型数据" aria-label="更新判断">↻</button>
         </div>
-        <button id="query-btn" class="query-btn" type="button">更新判断 <span aria-hidden="true">↗</span></button>
       </section>
-
-      <section class="workspace-section fav-section" aria-label="收藏">
-        <div class="fav-tools">
-          <button type="button" id="fav-add" class="fav-add"><i data-lucide="star"></i> 收藏此位置</button>
-          <span id="fav-msg" class="fav-msg" role="status"></span>
-        </div>
+      <div class="fav-inline-wrap">
+        <span id="fav-msg" class="fav-msg" role="status"></span>
         <div id="fav-edit" class="fav-edit">
           <input type="text" id="fav-name" class="fav-name" maxlength="15" placeholder="收藏名称（15 字以内，可自定义备注）">
           <div class="fav-actions">
@@ -199,8 +232,7 @@
             <button type="button" id="fav-cancel" class="fav-cancel">取消</button>
           </div>
         </div>
-        <div id="fav-list" class="fav-list"></div>
-      </section>
+      </div>
 
       <div id="loading" class="loading hidden" role="status"><span class="spinner"></span>正在汇集最新模型数据</div>
       <section id="result" class="result" aria-live="polite"></section>
@@ -271,15 +303,28 @@
         return window.Auth && window.Auth.isReady() && window.Auth.getUser();
       }
 
+      var favBadge = document.getElementById('fav-count-badge');
+      function updateFavBadge(count) {
+        if (!favBadge) return;
+        favBadge.textContent = String(count);
+        favBadge.classList.toggle('hidden', !count);
+      }
+
       function renderFavs() {
         if (!isLoggedIn()) {
-          favList.innerHTML = '<span style="opacity:.65;">登录后可收藏常用位置</span>';
+          updateFavBadge(0);
+          favList.innerHTML = '<div class="fav-empty"><p>登录后可收藏常用海湾、城市或自选坐标，跨设备同步。</p><a class="fav-empty-btn" href="auth.html">登录 / 注册</a></div>';
           return;
         }
         User.listFavorites().then(function (r) {
-          if (!r.ok) { favList.innerHTML = '<span style="opacity:.65;">' + escapeHtml(r.message) + '</span>'; return; }
+          if (!r.ok) {
+            updateFavBadge(0);
+            favList.innerHTML = '<div class="fav-empty"><p>' + escapeHtml(r.message) + '</p></div>';
+            return;
+          }
+          updateFavBadge(r.favorites.length);
           if (!r.favorites.length) {
-            favList.innerHTML = '<span style="opacity:.65;">暂无收藏，点击上方「收藏此位置」保存当前目的地</span>';
+            favList.innerHTML = '<div class="fav-empty"><p>暂无收藏位置，点击查询栏右上角「收藏」即可保存当前地点。</p></div>';
             return;
           }
           favList.innerHTML = r.favorites.map(function (f) {
@@ -305,6 +350,7 @@
               if (window.__WeatherSelectDest) {
                 window.__WeatherSelectDest(b.dataset.name, parseFloat(b.dataset.lat), parseFloat(b.dataset.lon));
                 setMsg('已切换到 ' + b.dataset.name);
+                if (typeof window.__closeRegionPopover === 'function') window.__closeRegionPopover();
               }
             });
           });
@@ -371,6 +417,7 @@
   <script defer src="js/sunset.js"></script>
   <script defer src="js/metrics.js"></script>
   <script defer src="js/render.js"></script>
+  <script defer src="js/atmosphere.js"></script>
   <script defer src="js/rain.js"></script>
   <script defer src="js/app.js"></script>
   <script defer src="js/region-map.js"></script>
