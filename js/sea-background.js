@@ -4,9 +4,6 @@ const SeaBackground = (() => {
   const layer = document.getElementById('sea-layer');
   const tools = document.getElementById('sea-tools');
   const clock = document.getElementById('sea-clock');
-  const power = document.getElementById('sea-power');
-  const motion = document.getElementById('sea-motion');
-  const center = document.getElementById('sea-center');
   const open = document.getElementById('sea-open');
   const view = document.getElementById('sea-view');
   const back = document.getElementById('sea-back');
@@ -14,6 +11,8 @@ const SeaBackground = (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const params = new URLSearchParams(location.search);
   const debug = params.get('fps') === '1';
+  const showRain = params.get('rain') === '1';
+  const wetGlass = params.get('glass') !== '0';
   const mobile = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
   let light = reduced.matches || navigator.connection?.saveData;
   let motionEnabled = !reduced.matches;
@@ -25,7 +24,32 @@ const SeaBackground = (() => {
   if (params.get('sea') === '1') light = false;
 
   let host, selection, rain;
-  let importRetry = 0;
+  let importRetry = 0, pendingView = false;
+  const panels = '.site-header, .ambient-strip, .date-rail, .ec-hero, .sky-section, .metric-grid, .sunset-section, .cross-section, .forecast-section, .marine-section';
+  // Read geometry on wet frames only. A single layout snapshot also covers sticky
+  // scrolling, chart re-renders, address-bar resizing, orientation and zoom.
+  function glassPanels() {
+    const root = layer.getBoundingClientRect();
+    const visiblePanels = [];
+    for (const el of document.querySelectorAll(panels)) {
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom <= root.top || rect.top >= root.bottom || rect.width <= 0 || rect.height <= 0) continue;
+      const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+      visiblePanels.push({id:el.id || el.classList[0], x:rect.left-root.left, y:rect.top-root.top,
+        width:rect.width, height:rect.height, radius});
+    }
+    return {width:root.width, height:root.height, panels:visiblePanels};
+  }
+
+  // Explicit preview only. Never modify the API response, cache or forecast panel.
+  function rainyPreview(bundle) {
+    const f = bundle.forecast;
+    const times = f.hourly?.time || [];
+    const conditions = { precipitation: 8, weather_code: 65, cloud_cover: 84, cloud_cover_low: 65 };
+    const hourly = { ...f.hourly };
+    for (const [key,value] of Object.entries(conditions)) hourly[key] = times.map(()=>value);
+    return { ...bundle, forecast:{...f, hourly, current:undefined}, deterministic:{} };
+  }
   let visible = false, failed = false, starting = false;
   let generation = 0, deadline, settle;
   // All supported marine queries currently use Asia/Shanghai, including API date boundaries.
@@ -58,27 +82,21 @@ const SeaBackground = (() => {
     if (!selection || document.hidden) return;
     const time = bjt(selection.instantMs ?? Date.now());
     const stamp = time.slice(5, 10).replace('-', '/') + ' ' + time.slice(11, 16);
-    const s = visible ? host.status() : null;
+    const s = visible && debug ? host.status() : null;
     const mode = failed ? '海景不可用' : light ? '轻量' : !visible ? '准备海景' :
-      selection.instantMs == null ? '此刻' : '预报';
+      showRain ? '模拟降雨' : selection.instantMs == null ? '此刻' : '预报';
     clock.textContent = mode + ' · ' + stamp;
-    caption.textContent = selection.dest.name + '　' + stamp;
+    caption.textContent = (showRain ? '模拟降雨 · ' : '') + selection.dest.name + '　' + stamp;
     if (debug && s) {
+      clock.dataset.drops = s.drops;
       clock.dataset.weather = s.weather;
       clock.dataset.sun = JSON.stringify(s.sun);
       const stats = ' · ' + s.level + ' ' + Math.round(s.fps) + ' FPS';
       caption.textContent += stats;
       clock.textContent += stats;
     }
-    power.textContent = failed ? '重试海景' : light ? '动态海景' : '轻量背景';
-    open.disabled = !visible;
-    motion.hidden = !mobile || !s;
-    center.hidden = motion.hidden || s.motion !== 'tracking';
-    if (!motion.hidden) {
-      motion.textContent = ({permission:'允许体感',off:'开启体感',denied:'体感被拒',
-        unavailable:'重试体感',waiting:'等待体感',tracking:'关闭体感'})[s.motion];
-      motion.title = s.motion === 'denied' ? '请在浏览器设置中允许设备方向访问' : '';
-    }
+    open.disabled = !visible && !light && !failed;
+    open.title = failed ? '重新加载海景' : '全屏查看模拟海况';
   }
 
   function effects() {
@@ -87,10 +105,21 @@ const SeaBackground = (() => {
     else if (RainFX.running) RainFX.stop();
   }
 
+  const header = document.querySelector('.site-header');
+  function syncHeader() {
+    header.classList.toggle('over-content', visible && window.scrollY > 6);
+  }
+  window.addEventListener('scroll', syncHeader, {passive:true});
+
   function setVisible(value) {
     visible = value;
     document.body.classList.toggle('sea-active', visible);
+    syncHeader();
     if (!visible && !view.hidden) setView(false);
+    if (visible && pendingView) {
+      pendingView = false;
+      setView(true);
+    }
     if (visible) clearTimeout(deadline);
     else if (host && selection && !light && !failed) watch(generation);
     effects();
@@ -99,6 +128,7 @@ const SeaBackground = (() => {
 
   function release() {
     generation++;
+    pendingView = false;
     clearTimeout(deadline);
     clearTimeout(settle);
     starting = false;
@@ -127,13 +157,14 @@ const SeaBackground = (() => {
     if (document.hidden) { starting = false; return; }
     try {
       // Browsers can cache a failed module fetch. Only retry with a fresh URL after failure.
-      const url = '../vendor/seawave/4.8.0-preview.mjs';
+      const url = '../vendor/seawave/4.8.1-glass.mjs';
       const {mountQinghai} = await import(importRetry ? url + '?retry=' + importRetry : url);
       if (id !== generation) return;
       starting = false;
       if (document.hidden) return;
       host = mountQinghai({
         selection, container: layer, motion: mobile && motionEnabled,
+        glassPanels: wetGlass ? glassPanels : undefined,
         onVisible(value) { if (generation === id) setVisible(value); },
       });
       if (!host) { fallback(); return; }
@@ -169,8 +200,7 @@ const SeaBackground = (() => {
     release();
     tools.hidden = !dest.marine || dest.id === 'custom';
     clock.textContent = '等待天气数据';
-    open.disabled = power.disabled = true;
-    motion.hidden = center.hidden = true;
+    open.disabled = true;
   }
 
   function sync(state, rainOptions) {
@@ -186,36 +216,29 @@ const SeaBackground = (() => {
       return;
     }
     tools.hidden = false;
-    power.disabled = false;
     effects();
     const instantMs = timeFor(state);
-    const source = state.sceneSource || state.skyView;
-    if (selection?.bundle === bundle && selection.instantMs === instantMs && selection.source === source) return;
-    selection = {dest, bundle, instantMs, offsetSeconds:28800, source};
+    const source = showRain ? 'forecast' : state.sceneSource || state.skyView;
+    if (selection?.original === bundle && selection.instantMs === instantMs && selection.source === source) return;
+    selection = {dest, original:bundle, bundle:showRain ? rainyPreview(bundle) : bundle, instantMs, offsetSeconds:28800, source};
     failed = false;
     clearTimeout(settle);
     if (host) settle = setTimeout(schedule, 120);
     else schedule();
   }
 
-  power.onclick = () => {
-    light = failed ? false : !light;
-    failed = false;
-    try { localStorage.setItem('sea-light', light ? '1' : '0'); } catch {}
-    if (light) release();
-    else schedule();
+  open.onclick = () => {
+    if (!visible) {
+      light = failed = false;
+      pendingView = true;
+      schedule();
+      return;
+    }
+    // iOS requires a user gesture. A denied request must not block the ocean view.
+    if (mobile && motionEnabled && host.status().motion === 'permission') void host.setMotion(true);
+    host.recenter();
+    setView(true);
   };
-  motion.onclick = async () => {
-    if (!host) return;
-    const current = host;
-    motionEnabled = !['waiting','tracking'].includes(current.status().motion);
-    await current.setMotion(motionEnabled);
-    if (current !== host) return;
-    try { localStorage.setItem('sea-tilt', motionEnabled ? '1' : '0'); } catch {}
-    refresh();
-  };
-  center.onclick = () => host?.recenter();
-  open.onclick = () => setView(true);
   back.onclick = () => setView(false);
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !view.hidden) setView(false);
@@ -228,9 +251,9 @@ const SeaBackground = (() => {
     }
   });
   window.addEventListener('pagehide', e => { if (!e.persisted) release(); });
-  // Update the local clock and device permission state without touching the weather DOM.
+  // Only debug mode needs frequent renderer telemetry.
   setInterval(() => {
-    if (selection && !document.hidden && (debug || mobile || selection.instantMs == null)) refresh();
-  }, debug ? 1000 : 2000);
+    if (selection && !document.hidden && (debug || selection.instantMs == null)) refresh();
+  }, debug ? 1000 : 10000);
   return { reset, sync, today };
 })();
