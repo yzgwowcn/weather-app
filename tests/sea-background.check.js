@@ -21,6 +21,27 @@ function forecast(params) {
     current:params.has('current') ? {time:'2026-06-21T08:00',interval:900,cloud_cover:65,precipitation:3,weather_code:95} : undefined};
 }
 
+// Check the two visible label pairs after the background has changed the layout.
+async function checkPills(page) {
+  const groups = await page.evaluate(() => [
+    ['#sea-clock', '#sea-open'],
+    ['.verdict-badge', '.confidence-pill'],
+    ['.model-summary', '.location-search-row', '.xhs-link', '.hamburger-btn'],
+    ['.days-group', '.fav-add', '.fav-drawer-btn', '.query-btn'],
+  ].map(group => group.map(selector => {
+    const el = document.querySelector(selector);
+    const rect = el.getBoundingClientRect();
+    return { height:rect.height, top:rect.top, radius:getComputedStyle(el).borderRadius };
+  })));
+  for (const [i, group] of groups.entries()) {
+    for (const item of group) {
+      assert.ok(Math.abs(item.height-group[0].height)<1);
+      assert.ok(Math.abs(item.top-group[0].top)<1);
+      if (i<2) assert.equal(item.radius,group[0].radius);
+    }
+  }
+}
+
 // Read the actual RGBA8 bead pass once per geometry change, never in application code.
 async function checkMask(page) {
   const result=await page.evaluate(()=>new Promise(resolve=>{
@@ -102,6 +123,7 @@ async function checkMask(page) {
     assert.ok(delayed());
     const expectWeather = kind => p.waitForFunction(k => document.querySelector('#sea-clock').dataset.weather === k, kind);
     await expectWeather('storm');
+    await checkPills(p);
     assert.deepEqual(await p.locator('#sea-tools button').allTextContents(),['海况模拟']);
     const drops = wet=>p.waitForFunction(on=>{
       const n=Number(document.querySelector('#sea-clock').dataset.drops);
@@ -168,6 +190,7 @@ async function checkMask(page) {
     const desktop = (await load('desktop')).p;
     await desktop.waitForSelector('body.sea-active #sea-layer canvas');
     await checkMask(desktop);
+    await checkPills(desktop);
     assert.deepEqual(await desktop.locator('#sea-tools button').allTextContents(),['海况模拟']);
     await desktop.waitForFunction(()=>Number(document.querySelector('#sea-clock').dataset.drops)>10);
     await desktop.waitForTimeout(1700);

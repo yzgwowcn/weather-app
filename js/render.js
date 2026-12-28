@@ -411,7 +411,8 @@ function renderEcHero(day, assessment, destination, aiAnalysis, aiAnimate, aiSta
   const dailyRange = Number.isFinite(day.low) && Number.isFinite(day.high)
     ? (Math.round(day.low) === Math.round(day.high) ? '' : Math.round(day.low) + '–') + Math.round(day.high) + '°C' : '';
   const briefFallback = `<div class="day-brief">
-        <p><strong>${skySummary}</strong> ${dailyRange}</p>
+        <p class="day-summary"><strong>${skySummary}</strong><span>${dailyRange}</span></p>
+        ${Number.isFinite(day.rainProbability) ? `<p class="rain-chance">最高降水概率 <b>${Math.round(day.rainProbability)}%</b></p>` : ''}
         ${!main ? '<p>EC 暂缺，显示综合预报</p>' : ''}
         ${firstWindow ? `<p>玻璃海时段 <b>${GlassSea.hourLabel(firstWindow)}</b></p>` : ''}
         ${unavailableAi ? `<small class="ai-unavailable" role="status">${aiStatus === 'version_mismatch' ? '预报已更新，请刷新简报' : '智能简报暂不可用'}</small>` : ''}
@@ -442,18 +443,12 @@ function renderEcHero(day, assessment, destination, aiAnalysis, aiAnimate, aiSta
       : briefFallback;
   return `
   <section id="sec-verdict" class="ec-hero" data-mood="${assessment.weatherMood.mood}" data-cloud="${day.cloud < 30 ? 'clear' : day.cloud < 60 ? 'partly' : 'cloudy'}" data-thunder-intensity="${Metrics.thunderIntensity(day, main)}">
-    <div class="ec-verdict">
-      <p class="section-kicker"><span>${dateLabel(day.date)}</span><span>08:00–18:00</span></p>
-      <h2 class="hero-place">${place}</h2>
-      <div class="verdict-row">
-        <span class="verdict-badge ${verdict.cls}"><strong>${verdict.text}</strong></span>
+    <div class="hero-overview">
+      <div class="ec-verdict">
+        <p class="section-kicker"><span>${dateLabel(day.date)}</span><span>08:00–18:00</span></p>
+        <h2 class="hero-place">${place}</h2>
       </div>
-      <div class="hero-periods">${lottieMarkup(day.iconCodes ?? [[], [], []], 'weather-symbol', finalSuitable, day.code, day.periodTemps)}</div>
-      ${overturnNote ? `<p class="overturn-note">${overturnNote}</p>` : ''}
-      ${thunder}
-      ${gust}
-    </div>
-    <div class="ec-probability">
+      <span class="verdict-badge ${verdict.cls}"><strong>${verdict.text}</strong></span>
       <div class="probability-orb ${assessment.probability == null ? 'unavailable' : ''}">
         <svg class="prob-ring" viewBox="0 0 120 120" aria-hidden="true">
           <defs>
@@ -475,6 +470,10 @@ function renderEcHero(day, assessment, destination, aiAnalysis, aiAnimate, aiSta
       <span class="confidence-pill ${consistency.level}">${consistency.text}</span>
     </div>
     <div class="hero-brief">
+      <div class="hero-periods">${lottieMarkup(day.iconCodes ?? [[], [], []], 'weather-symbol', finalSuitable, day.code, day.periodTemps)}</div>
+      ${overturnNote ? `<p class="overturn-note">${overturnNote}</p>` : ''}
+      ${thunder}
+      ${gust}
       ${narrative}
     </div>
   </section>`;

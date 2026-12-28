@@ -592,8 +592,8 @@
     const open = wrap.classList.contains('open');
     const summaryState = liveCount === rows.length ? 'live' : liveCount > 0 ? 'partial' : 'dead';
     wrap.innerHTML =
-      '<button type="button" class="model-summary ' + summaryState + '" aria-expanded="' + open + '">' +
-        '<span class="model-name"><i class="status-dot" aria-hidden="true"></i>' + liveCount + '/' + rows.length + ' 模型可用</span>' +
+      '<button type="button" class="model-summary ' + summaryState + '" aria-label="' + liveCount + '/' + rows.length + ' 模型可用" aria-expanded="' + open + '">' +
+        '<span class="model-name"><i class="status-dot" aria-hidden="true"></i>' + liveCount + '/' + rows.length + ' <span class="model-label">模型可用</span></span>' +
         '<span class="model-toggle" aria-hidden="true"></span>' +
       '</button>' +
       '<div class="model-detail">' +
@@ -982,6 +982,16 @@
         syncPillGlider(regionTabsEl, { key: 'region-tab', animate: false });
       }
     }, { passive: true });
+    // 背景载入与面板尺寸变化也会改变分段按钮宽度。
+    if (window.ResizeObserver) {
+      const controlResize = new ResizeObserver((entries) => {
+        for (const { target } of entries) {
+          syncPillGlider(target, { key: target === daysGroupEl ? 'days' : 'scene', animate: false });
+        }
+      });
+      if (sceneTimeGroupEl) controlResize.observe(sceneTimeGroupEl);
+      controlResize.observe(daysGroupEl);
+    }
     // 首屏内容（目的地/文案/状态）就绪即展示页面；天气数据查询由 #loading 提示
     hideBootSplash();
     applySavedPrefs();
