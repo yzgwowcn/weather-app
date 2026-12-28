@@ -49,6 +49,11 @@
   --r-lg: 20px;
   --r-md: 16px;
   --r-sm: 12px;
+  --pill-radius: 999px;
+  --control-height: 34px;
+  --control-inset: 2px;
+  --choice-height: calc(var(--control-height) - 2 * var(--control-inset) - 2px);
+  --badge-height: 32px;
 
   /* 液态弹性物理曲线（线性丝滑起势 + 轻微自然回弹） */
   --spring-glide: cubic-bezier(0.22, 1.12, 0.36, 1);
@@ -240,9 +245,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 30px;
+  min-height: var(--control-height);
   padding: 0 10px;
-  border-radius: 99px;
+  border-radius: var(--pill-radius);
   border: 1px solid rgba(255, 255, 255, .28);
   background: rgba(255, 255, 255, .14);
   color: #fff;
@@ -276,8 +281,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 3px;
-  border-radius: 99px;
+  padding: var(--control-inset);
+  border-radius: var(--pill-radius);
   background: rgba(255, 255, 255, .11);
   border: 1px solid rgba(255, 255, 255, .20);
   max-width: 100%;
@@ -289,10 +294,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 30px;
+  min-height: var(--choice-height);
+  line-height: 1.25;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 99px;
+  border-radius: var(--pill-radius);
   background: transparent;
   color: rgba(255, 255, 255, .86);
   cursor: pointer;
@@ -322,14 +328,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
   flex-shrink: 0;
 }
 
-.model-table { position: relative; }
+.model-table { position: relative; display: flex; }
 .model-summary {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 32px;
+  min-height: var(--control-height);
   padding: 0 10px;
-  border-radius: 99px;
+  border-radius: var(--pill-radius);
   border: 1px solid rgba(255, 255, 255, .18);
   background: rgba(255, 255, 255, .08);
   color: #fff;
@@ -418,9 +424,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
   display: flex;
   align-items: center;
   gap: 2px;
-  height: 34px;
+  height: var(--control-height);
   padding: 0 4px 0 12px;
-  border-radius: 99px;
+  border-radius: var(--pill-radius);
   border: 1px solid rgba(255, 255, 255, .30);
   background: rgba(255, 255, 255, .17);
   transition: background .16s ease, border-color .16s ease;
@@ -542,9 +548,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 32px;
+  height: var(--control-height);
   padding: 0 9px 0 6px;
-  border-radius: 99px;
+  border-radius: var(--pill-radius);
   border: 1px solid rgba(255, 255, 255, .22);
   background: rgba(255, 255, 255, .12);
   color: #fff;
@@ -562,8 +568,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: var(--control-height);
+  height: var(--control-height);
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, .32);
   background: rgba(255, 255, 255, .20);
@@ -598,7 +604,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
   flex-wrap: nowrap;
   min-width: 0;
 }
-.eyebrow, .section-kicker {
+.section-kicker {
   margin: 0;
   color: rgba(255, 255, 255, .86);
   font-size: 12px;
@@ -608,9 +614,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
   text-shadow: var(--text-shadow);
   white-space: nowrap;
 }
-.eyebrow { display: inline-flex; align-items: center; gap: 6px; }
-.eyebrow-line { width: 12px; height: 1px; background: rgba(255, 255, 255, .48); }
-.strip-sep, .intro-copy { display: none; }
 .source-status {
   margin: 0;
   display: inline-flex;
@@ -627,9 +630,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 26px;
+  min-height: var(--control-height);
   padding: 0 10px;
-  border-radius: 99px;
+  border-radius: var(--pill-radius);
   border: 1px solid rgba(255, 255, 255, .36);
   background: rgba(255, 255, 255, .18);
   color: #fff;
@@ -644,18 +647,19 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 2px;
-  border-radius: 99px;
+  padding: var(--control-inset);
+  border-radius: var(--pill-radius);
   border: 1px solid rgba(255, 255, 255, .24);
   background: rgba(255, 255, 255, .12);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
 .scene-time-btn, .days-btn {
-  min-height: 24px;
+  min-height: var(--choice-height);
+  line-height: 1.25;
   padding: 0 9px;
   border: 0;
-  border-radius: 99px;
+  border-radius: var(--pill-radius);
   background: transparent;
   color: rgba(255, 255, 255, .84);
   font-size: 12px;
@@ -676,8 +680,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: var(--control-height);
+  height: var(--control-height);
   padding: 0;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, .26);
@@ -784,12 +788,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
 }
 
 /* ============================================================
-   4. 开放式无框 3 列 Hero（直接悬浮于天空画布之上，严格对照参考图）
+   4. 地点与晴好率共用两行，出行建议和成员一致性在同一基线上
    ============================================================ */
 .ec-hero {
   display: grid;
-  grid-template-columns: minmax(300px, 1.18fr) 216px minmax(280px, 0.96fr);
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 42px);
   align-items: center;
   padding: 6px 4px 10px;
   background: transparent;
@@ -805,59 +809,79 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
   to { opacity: 1; transform: none; }
 }
 
-/* 左列：眉题 · 大号纯净白色地名 · 发光翡翠结论胶囊 · 早中晚三段图标+气温 */
-.ec-verdict { min-width: 0; }
+.hero-overview {
+  --dial-size: clamp(138px, 14vw, 170px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(var(--dial-size), 1fr);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.ec-verdict { min-width: 0; grid-area: 1 / 1; }
 .ec-verdict .section-kicker {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 4px;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-bottom: 10px;
   color: rgba(242, 249, 255, .88);
   font-size: 12px;
-  letter-spacing: .12em;
-}
-.hero-date-tag {
-  padding: 1px 8px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, .18);
-  border: 1px solid rgba(255, 255, 255, .28);
-  letter-spacing: .04em;
-  text-transform: none;
-  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+  letter-spacing: .01em;
 }
 .hero-place {
-  margin: 0 0 9px;
+  margin: 0;
+  overflow-wrap: anywhere;
   color: #fff;
-  font-size: clamp(28px, 3vw, 40px);
-  font-weight: 450;
+  font-size: clamp(27px, 2.8vw, 38px);
+  font-weight: 600;
   line-height: 1.1;
   letter-spacing: .015em;
   text-shadow: var(--text-shadow-hero);
 }
-.verdict-row {
-  display: flex;
+.hero-coords {
+  display: grid;
+  grid-template-columns: max-content auto;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 11px;
+  justify-items: start;
+  column-gap: clamp(10px, 1.5vw, 22px);
+  margin-top: 9px;
+  font-size: clamp(19px, 1.8vw, 24px);
+  font-weight: 550;
+  line-height: 1.35;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .015em;
 }
-.verdict-badge {
+.hero-coords::after {
+  content: "";
+  grid-area: 1 / 2 / 3 / 3;
+  width: min(100%, 2.55em);
+  aspect-ratio: 1;
+  background: center / contain no-repeat url("../assets/icons/compass.svg");
+}
+.verdict-badge, .confidence-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 33px;
-  padding: 0 15px;
-  border-radius: 99px;
-  font-size: 13.5px;
+  justify-content: center;
+  min-height: var(--badge-height);
+  width: min(100%, 132px);
+  align-self: stretch;
+  padding: 0 8px;
+  border-radius: var(--pill-radius);
+  border: 1px solid #ffffff66;
+  font-size: 13px;
+  line-height: 1.25;
   font-weight: 600;
+  text-align: center;
   color: #fff;
-  backdrop-filter: blur(14px) saturate(1.5);
-  -webkit-backdrop-filter: blur(14px) saturate(1.5);
-  box-shadow: 0 10px 26px -10px rgba(8, 30, 50, .38), inset 0 1px 0 rgba(255, 255, 255, .52);
+  background: #12345657;
+  box-shadow: inset 0 1px 0 #ffffff38, 0 2px 6px #00182b1c;
 }
+.verdict-badge { grid-area: 2 / 1; }
+.confidence-pill { grid-area: 2 / 2; justify-self: center; }
 .verdict-badge strong { font-weight: 700; }
-.verdict-subtag { font-style: normal; opacity: .92; font-weight: 500; }
-.verdict-spark { font-style: normal; font-size: 13px; }
 .verdict-badge.good {
   background: linear-gradient(135deg, rgba(100, 218, 174, .76), rgba(62, 186, 146, .62));
   border: 1px solid rgba(190, 255, 232, .62);
@@ -880,7 +904,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
 }
 
 /* 早 / 中 / 晚三段天气图标 + 温度横排（参考图 Morning 27°C / Noon 31°C / Evening 28°C） */
-.hero-periods { margin-bottom: 6px; }
+.hero-periods .icon-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 0;
+}
+.hero-periods .icon-slot { justify-content: center; }
+.hero-periods .icon-slot + .icon-slot { border-left: 1px solid #ffffff38; }
 .icon-group { display: inline-flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .icon-slot { display: inline-flex; align-items: center; gap: 6px; }
 .icon-slot.has-temp { gap: 8px; }
@@ -904,25 +934,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
 .thunder-window { background: rgba(244, 180, 74, .26); border: 1px solid rgba(255, 218, 146, .48); color: #fff6e0; }
 .gust-window { background: rgba(244, 128, 120, .24); border: 1px solid rgba(255, 190, 184, .46); color: #ffecea; }
 .thunder-icon { width: 14px; height: 14px; }
-.sea-sky-tip {
-  margin: 5px 0 0;
-  color: rgba(242, 249, 255, .82);
-  font-size: 12px;
-  text-shadow: var(--text-shadow);
-}
 
 /* 中列：参考图核心亮点 —— 178px 60 刻度蓝金光晕晴好环 */
-.ec-probability {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
 .probability-orb {
+  grid-area: 1 / 2;
+  justify-self: center;
   position: relative;
-  width: 178px;
-  height: 178px;
+  width: var(--dial-size);
+  height: var(--dial-size);
   border-radius: 50%;
   display: flex;
   flex-direction: column;
@@ -985,25 +1004,18 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(255, 255, 255, .
   font-size: 12px;
   color: rgba(234, 246, 255, .84);
 }
-.confidence-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 11px;
-  border-radius: 99px;
-  font-size: 12px;
-  font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, .36);
-  background: rgba(18, 52, 86, .34);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #fff;
-}
 .confidence-pill.high { border-color: rgba(162, 246, 212, .58); background: rgba(46, 146, 114, .46); }
 .confidence-pill.medium { border-color: rgba(255, 222, 152, .58); background: rgba(176, 126, 42, .46); }
 .confidence-pill.low { border-color: rgba(255, 174, 168, .58); background: rgba(178, 72, 68, .48); }
 
 /* 右列：参考图高亮雪花磨砂 DeepSeek 天气简报卡 */
-.hero-brief { min-width: 0; }
+.hero-brief {
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+  padding-left: clamp(18px, 3vw, 42px);
+  border-left: 1px solid #ffffff40;
+}
 .ai-analysis {
   position: relative;
   display: block;
@@ -1066,7 +1078,51 @@ body[data-luminance="dark"] .ai-glass-sea {
   background: rgba(110, 224, 200, .14);
   color: #b4ffe8 !important;
 }
-.ai-unavailable-copy { font-size: 12px !important; opacity: .88; }
+.day-brief {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  text-shadow: var(--text-shadow);
+  padding-top: 12px;
+  border-top: 1px solid #ffffff38;
+  font-variant-numeric: tabular-nums;
+}
+.day-brief p { margin: 0; }
+.day-summary, .rain-chance { display: flex; align-items: baseline; gap: 7px; }
+.day-brief strong { font-size: 18px; }
+.day-brief .rain-chance { margin-left: auto; color: var(--muted); }
+.rain-chance b { color: #fff; }
+@media (min-width: 721px) and (max-width: 850px) {
+  .hero-periods .icon-slot { gap: 4px; }
+  .hero-periods .icon-temp { font-size: 15px; }
+}
+.day-brief .ai-unavailable { color: var(--muted); font-size: 12px; }
+.forecast-more > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.forecast-more > summary::-webkit-details-marker { display: none; }
+.forecast-more > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: -3px 5px 0 auto;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.forecast-more[open] > summary::after { transform: rotate(225deg); margin-top: 3px; }
+.forecast-more > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.ai-bubble .forecast-more { border-top: 1px solid #7e9cbb44; margin-top: 8px; }
+.ai-bubble .forecast-more > summary { min-height: 34px; color: var(--brief-label); }
+
 .ai-analysis.typing .ai-bubble p:last-child::after {
   content: '▍';
   margin-left: 2px;
@@ -1087,17 +1143,6 @@ body[data-luminance="dark"] .ai-glass-sea {
 @keyframes ai-loading-dot {
   0%, 80%, 100% { opacity: .25; transform: scale(.8); }
   40% { opacity: 1; transform: scale(1.1); }
-}
-.consistency-desc {
-  margin: 7px 0 0;
-  padding: 4px 10px;
-  border-radius: 10px;
-  background: rgba(14, 42, 72, .36);
-  border: 1px solid rgba(255, 255, 255, .18);
-  font-size: 12px;
-  line-height: 1.45;
-  color: rgba(246, 251, 255, .94);
-  text-shadow: 0 1px 6px rgba(8, 24, 44, .35);
 }
 
 /* ============================================================
@@ -1174,11 +1219,12 @@ body[data-luminance="dark"] .ai-glass-sea {
   align-items: flex-start;
   gap: 2px;
 }
-.sky-heading { margin-bottom: 4px; }
+.sky-heading { margin-bottom: 10px; }
+.legend.daytime::before { height: 10px; background: #fbe3a052; border: 1px solid #fbe3a08a; }
 .section-heading h2 {
   margin: 0;
-  font-size: 16.5px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 650;
   color: #fff;
   letter-spacing: .01em;
   text-shadow: var(--text-shadow);
@@ -1204,16 +1250,17 @@ body[data-luminance="dark"] .ai-glass-sea {
 
 .sky-switch {
   display: inline-flex;
-  padding: 2px;
-  border-radius: 99px;
+  padding: var(--control-inset);
+  border-radius: var(--pill-radius);
   background: rgba(255, 255, 255, .14);
   border: 1px solid rgba(255, 255, 255, .26);
 }
 .sky-view-btn, .sunset-mode-btn {
-  min-height: 24px;
+  min-height: var(--choice-height);
+  line-height: 1.25;
   padding: 0 11px;
   border: 0;
-  border-radius: 99px;
+  border-radius: var(--pill-radius);
   background: transparent;
   color: rgba(244, 250, 255, .86);
   font-size: 12px;
@@ -1224,11 +1271,6 @@ body[data-luminance="dark"] .ai-glass-sea {
 .sky-view-btn.active, .sunset-mode-btn.active {
   background: rgba(255, 255, 255, .92);
   color: #132840;
-}
-.sky-note {
-  margin: 0 0 6px;
-  font-size: 12px;
-  color: rgba(236, 246, 255, .80);
 }
 .sky-scroll {
   overflow-x: auto;
@@ -1311,7 +1353,6 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
 .sky-tooltip-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 8px; }
 .sky-tooltip-grid span { display: inline-flex; justify-content: space-between; gap: 3px; color: #475f78; white-space: nowrap; }
 .sky-tooltip b { color: #13253a; font-weight: 700; font-variant-numeric: tabular-nums; }
-.sky-source { margin: 5px 2px 0; font-size: 12px; color: rgba(232, 244, 255, .74); }
 
 /* ============================================================
    7. 统一 7 天液态玻璃条 + 连续晴好光谱条（严格对齐参考图底栏）
@@ -1326,6 +1367,7 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
   box-shadow: var(--shadow), var(--glass-highlight);
 }
 .date-rail-row {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
   gap: 8px;
@@ -1336,7 +1378,9 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
   justify-content: space-between;
   gap: 8px;
   padding: 7px 11px;
-  border-radius: 12px;
+  border-radius: var(--r-sm);
+  min-height: 60px;
+  font-variant-numeric: tabular-nums;
   border: 1px solid transparent;
   background: rgba(255, 255, 255, .05);
   backdrop-filter: blur(10px) saturate(1.5);
@@ -1365,6 +1409,23 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
 .chip-temps strong { font-size: 14px; font-weight: 650; color: #fff; }
 .chip-temps em { font-style: normal; font-size: 12px; color: rgba(232, 244, 255, .78); }
 
+/* 同一周不拆行，较窄的平板将日期独占一行。 */
+@media (min-width: 721px) {
+  .date-rail-row:has(> :nth-child(7)) { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+@media (min-width: 721px) and (max-width: 985px) {
+  .date-rail-row:has(> :nth-child(7)) .date-chip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px;
+    padding: 6px 5px;
+  }
+  .date-rail-row:has(> :nth-child(7)) .chip-left { display: contents; }
+  .chip-day { grid-column: 1 / -1; }
+  .chip-wx { gap: 2px; }
+  .chip-wx-ico { width: 14px; }
+  .chip-temps strong { font-size: 13px; }
+}
 .date-rail-spectrum {
   margin-top: 7px;
   padding-top: 1px;
@@ -1380,11 +1441,6 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
   opacity: .94;
   box-shadow: 0 0 12px rgba(255, 212, 134, .34);
 }
-.spectrum-caption {
-  font-size: 12px;
-  color: rgba(236, 246, 255, .78);
-  letter-spacing: .04em;
-}
 
 /* ============================================================
    8. 下半页深度模块：朝晚霞 · 外部模型验证 · 逐日详情 · 近海海况
@@ -1399,7 +1455,6 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--shadow), var(--glass-highlight-soft);
 }
-.sunset-note, .cross-note { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
 
 /* 朝晚霞 */
 .sunset-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
@@ -1411,7 +1466,7 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
   gap: 6px 12px;
   align-items: center;
   padding: 13px 15px;
-  border-radius: 15px;
+  border-radius: var(--r-sm);
   border: 1px solid transparent;
   background: var(--frost-noise) padding-box, linear-gradient(155deg, rgba(255, 255, 255, .14), rgba(14, 30, 52, .42)) padding-box, var(--glass-border) border-box;
   backdrop-filter: blur(18px) saturate(1.5);
@@ -1433,7 +1488,6 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
 .sunset-verdict { grid-area: verdict; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .sunset-verdict strong { font-size: 14px; font-weight: 650; }
 .sunset-verdict span { font-size: 12px; color: var(--muted); }
-.sunset-alt { color: var(--blue-soft) !important; }
 .sunset-swatch {
   position: absolute;
   left: 0;
@@ -1444,7 +1498,9 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
 }
 
 .sunset-detail {
-  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 14px;
   border-radius: 15px;
   border: 1px solid transparent;
   background: var(--frost-noise) padding-box, linear-gradient(158deg, rgba(20, 42, 68, .54), rgba(10, 22, 40, .68)) padding-box, var(--glass-border) border-box;
@@ -1461,6 +1517,8 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
 .sunset-metric span { display: block; font-size: 12px; color: var(--muted); }
 .sunset-metric strong { display: block; margin: 2px 0; font-size: 17px; color: #fff; font-variant-numeric: tabular-nums; }
 .sunset-metric small { display: block; font-size: 12px; color: var(--muted-dim); }
+.sunset-detail .sunset-aside { order: -1; margin-top: 0; padding: 6px 0 10px; border-top: 0; border-bottom: 1px solid #ffffff24; }
+.sunset-detail details[open] { padding-bottom: 10px; }
 .sunset-aside { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .12); }
 .sunset-color { display: inline-flex; align-items: center; gap: 10px; }
 .sunset-chip {
@@ -1477,22 +1535,15 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
 .sunset-notes { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
 
 /* 外部模型验证 */
-.cross-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-.cross-stat {
-  padding: 13px 16px;
-  border-radius: 14px;
-  border: 1px solid transparent;
-  background: var(--glass-l2);
-  backdrop-filter: blur(18px) saturate(1.5);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  box-shadow: var(--shadow-soft), var(--glass-highlight-soft);
-}
-.cross-stat span { display: block; font-size: 12px; color: var(--muted); }
-.cross-stat b { display: block; font-size: 26px; font-weight: 650; line-height: 1.2; margin: 2px 0; font-variant-numeric: tabular-nums; }
+.compare-title { font-weight: 650; font-size: 16px; }
+.cross-stats { display: flex; gap: 16px; margin-left: auto; }
+.cross-stat { display: flex; align-items: baseline; gap: 5px; color: var(--muted); font-weight: 400; }
+.cross-stat b { font-size: 18px; font-variant-numeric: tabular-nums; }
+#model-comparison summary::after { margin-left: 6px; }
+#model-comparison[open] summary { margin-bottom: 10px; }
 .cross-stat.support b { color: var(--green); }
 .cross-stat.oppose b { color: var(--amber); }
 .cross-stat.missing b { color: var(--muted); }
-.cross-stat small { font-size: 12px; color: var(--muted-dim); }
 .cross-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .cross-list li {
   padding: 12px 14px;
@@ -1505,7 +1556,6 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
 .cross-list b.support { color: var(--green); }
 .cross-list b.caution { color: var(--amber); }
 .cross-list small { display: block; color: var(--muted); font-size: 12px; }
-.cross-warn { margin: 10px 0 0; color: #ffe0a8; font-size: 12.5px; }
 
 /* 逐日判断列表与展开详情（含玻璃海与逐小时云量曲线） */
 .forecast-list { display: flex; flex-direction: column; gap: 8px; }
@@ -1620,7 +1670,6 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
 .cloud-tooltip strong { display: block; margin-bottom: 3px; color: #0f2136; }
 .cloud-tooltip span { display: flex; justify-content: space-between; gap: 12px; color: #475f78; }
 .cloud-tooltip b { color: #13253a; font-weight: 700; }
-.cloud-note { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
 .cloud-curve-empty { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 .cloud-curve-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; font-size: 12px; color: rgba(236, 246, 255, .88); }
 .cloud-curve-legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -1996,15 +2045,15 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
 /* ============================================================
    11. 响应式精修（平板 ≤1060px · 移动端 ≤760px · 超窄屏 ≤420px）
    ============================================================ */
-/* 桌面端按参考图视觉序排列（Hero → 四维指标条 → 天空剖面 → 7 天光谱底栏；DOM 序保持不变） */
+/* 日期和出行结论靠前，模型对比放在预报之后 */
 @media (min-width: 901px) {
   .result > .notice { order: 0; }
   .result > .ec-hero { order: 1; }
   .result > .metric-grid { order: 2; }
   .result > .sky-section { order: 3; }
-  .result > .date-rail { order: 4; }
+  .result > .date-rail { order: 0; }
   .result > .sunset-section { order: 5; }
-  .result > .cross-section { order: 6; }
+  .result > .cross-section { order: 9; }
   .result > .forecast-section { order: 7; }
   .result > .marine-section { order: 8; }
 }
@@ -2014,8 +2063,11 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
   .site-header-inner { flex-wrap: wrap; padding: 8px 12px; gap: 8px; }
   .header-dest-wrap { order: 3; flex: 1 1 100%; justify-content: flex-start; }
   .dest-track { width: 100%; }
-  .ec-hero { grid-template-columns: 1fr 210px; gap: 18px; }
-  .hero-brief { grid-column: 1 / -1; }
+  .ec-hero { gap: 16px; }
+  .hero-brief { padding-left: 16px; }
+  .hero-overview { gap: 10px 8px; }
+  .probability-orb strong { font-size: 32px; }
+  .probability-orb span { letter-spacing: 0; }
 }
 
 @media (max-width: 820px) {
@@ -2023,7 +2075,6 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
   .metric-tile:nth-child(2) { border-right: 0; }
   .metric-tile:nth-child(-n+2) { border-bottom: 1px solid rgba(255, 255, 255, .18); }
   .cross-list { grid-template-columns: 1fr; }
-  .sunset-days { grid-template-columns: 1fr 1fr; }
   .sunset-metrics { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -2049,19 +2100,23 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
   .model-detail { left: 0; right: auto; min-width: min(310px, calc(100vw - 24px)); }
   .xhs-brand, .xhs-sep { display: none; }
   .xhs-link { padding: 0 6px; flex-shrink: 0; }
-  .hamburger-btn { width: 32px; height: 32px; flex-shrink: 0; }
+  .map-btn, .coord-toggle { flex-shrink: 0; }
 
   .ambient-strip { flex-wrap: wrap; padding: 8px 2px 2px; gap: 6px; }
-  .ambient-strip-left, .ambient-strip-right { flex-wrap: wrap; gap: 6px; }
-  .eyebrow, .strip-sep, .intro-copy { display: none; }
+  .ambient-strip-left, .ambient-strip-right { flex-wrap: wrap; gap: 8px; }
   .scene-time-group, .days-group { background: rgba(18, 50, 84, .38); }
 
-  /* 移动端 Hero 单列居中流畅排布 */
-  .ec-hero { grid-template-columns: 1fr; gap: 14px; padding: 8px 2px 6px; }
-  .hero-place { font-size: 30px; margin-bottom: 10px; }
-  .ec-probability { padding: 4px 0; }
-  .probability-orb { width: 176px; height: 176px; }
-  .probability-orb strong { font-size: 40px; }
+  .ec-hero { grid-template-columns: minmax(0,1fr); gap: 14px; padding: 10px 4px; }
+  .hero-overview { --dial-size: clamp(120px, 35vw, 148px); gap: 10px 8px; }
+  .ec-verdict .section-kicker { gap: 2px 6px; margin-bottom: 7px; letter-spacing: 0; }
+  .hero-place { font-size: clamp(22px, 6.7vw, 30px); }
+  .hero-coords { font-size: clamp(17px, 5.1vw, 22px); column-gap: 8px; margin-top: 6px; }
+  .hero-brief { gap: 10px; padding: 12px 0 0; border: 0; border-top: 1px solid #ffffff38; }
+  .probability-orb strong { font-size: clamp(26px, 7.5vw, 32px); font-weight: 600; }
+  .probability-orb span { margin-top: 2px; }
+  .probability-orb small { line-height: 1.1; }
+  .day-brief { font-size: 13px; padding-top: 9px; gap: 4px 8px; }
+  .day-brief strong { font-size: 15px; }
 
   /* 移动端 7 天条：增加冷蓝磨砂底色，确保白字在浅色天际线上清晰锐利 */
   .date-rail {
@@ -2070,16 +2125,35 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
   }
   .date-rail-row { display: flex; overflow-x: auto; gap: 7px; padding-bottom: 4px; scrollbar-width: none; }
   .date-rail-row::-webkit-scrollbar { display: none; }
-  .date-chip { flex: 0 0 118px; padding: 8px 10px; background: rgba(255, 255, 255, .08); }
+  .date-chip { flex: 0 0 calc((100% - 14px) / 3); gap: 4px; padding: 7px clamp(5px, 1.8vw, 10px); background: rgba(255, 255, 255, .08); }
   .date-chip.active { background: rgba(255, 255, 255, .24); }
 
   .metric-tile { padding: 12px 14px; }
   .metric-tile strong { font-size: 20px; }
   .sky-section, .sunset-section, .cross-section, .forecast-section, .marine-section { padding: 14px 13px; border-radius: 18px; }
-  .sunset-days { grid-template-columns: 1fr; }
-  .cross-stats { gap: 7px; }
-  .cross-stat { padding: 11px 10px; }
-  .cross-stat b { font-size: 22px; }
+  .sunset-days { gap: 7px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .sunset-card {
+    grid-template-areas: "day" "score" "verdict";
+    grid-template-columns: 1fr;
+    gap: 5px;
+    text-align: center;
+    justify-items: center;
+    padding: 11px 2px 14px;
+  }
+  .sunset-score b { font-size: 24px; }
+  .sunset-verdict span { font-variant-numeric: tabular-nums; }
+  .sunset-day { letter-spacing: -.04em; }
+  .sunset-card.unavailable .sunset-verdict { grid-row: 2 / 4; }
+  .cross-stats { gap: 10px; }
+  .cross-stat { gap: 3px; font-size: 12px; }
+  .cross-stat b { font-size: 15px; }
+  .compare-title { font-size: 14px; }
+  #model-comparison summary { gap: 6px; flex-wrap: wrap; }
+  .sky-heading { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .sky-heading-right { display: contents; }
+  .sky-heading .sky-switch { grid-column: 2; grid-row: 1; }
+  .sky-legends { grid-column: 1 / -1; gap: 10px; }
+  .sky-legends .legend { gap: 4px; }
 
   /* 移动端逐日列表：日期不折行，早/中/晚三图标固定单行不掉行 */
   .forecast-summary {
@@ -2115,11 +2189,33 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
   }
 }
 
+@media (max-width: 568px) {
+  .ambient-strip-right { width: 100%; }
+  .scene-time-group { flex: 0 0 100%; }
+  .days-group { flex: 1 1 0; min-width: 0; }
+  .scene-time-btn, .days-btn { flex: 1 1 0; padding: 0 4px; }
+  .days-btn:last-of-type { flex-grow: 1.35; }
+}
 @media (max-width: 420px) {
-  .scene-time-btn { padding: 0 7px; }
-  .days-btn { padding: 0 8px; }
+  .hero-periods .icon-slot { gap: 4px; }
+}
+@media (max-width: 390px) {
+  .model-summary .model-label { display: none; }
+  .chip-day { font-size: 12px; }
+  .chip-day em { margin: 0; }
+  .date-chip { padding-inline: 5px; }
+}
+@media (max-width: 354px) {
+  .date-chip { flex-basis: calc((100% - 7px) / 2); padding-inline: 10px; }
+  .location-search-row { padding-inline: 6px 2px; gap: 0; }
+  .days-btn { padding: 0 2px; }
+  .hero-periods .icon-slot.has-temp { gap: 2px; }
+  .location-search-input { font-size: 12px; }
 }
 @media (max-width: 360px) {
+  .verdict-badge, .confidence-pill { width: 116px; font-size: 12px; padding-inline: 4px; }
+  .hero-periods .weather-symbol.weather-lottie { width: 28px; height: 28px; }
+  .hero-periods .icon-temp { font-size: 15px; }
   .sky-tooltip { min-width: 0; width: calc(100vw - 68px); }
   .sky-tooltip-grid { grid-template-columns: repeat(2, 1fr); }
 }
@@ -2157,11 +2253,11 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
 
 .pill-glider {
   position: absolute;
-  top: 2px;
-  bottom: 2px;
+  top: var(--control-inset);
+  bottom: var(--control-inset);
   left: 0;
   z-index: 0;
-  border-radius: 99px;
+  border-radius: var(--pill-radius);
   pointer-events: none;
   background: rgba(255, 255, 255, .92);
   box-shadow: 0 5px 14px -5px rgba(8, 28, 54, .34), inset 0 1px 0 #ffffff;
@@ -2173,8 +2269,6 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
 
 /* 海湾轨道专用：晶莹半透液态玻璃滑块（选中自选地点时切换翡翠辉光） */
 .dest-track .pill-glider {
-  top: 3px;
-  bottom: 3px;
   background: rgba(255, 255, 255, .28);
   border: 1px solid rgba(255, 255, 255, .48);
   box-shadow: 0 6px 16px -6px rgba(8, 28, 54, .32), inset 0 1px 0 rgba(255, 255, 255, .56);
@@ -2400,7 +2494,7 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
 
 /* 降级：不支持 backdrop-filter */
 @supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
-  .workspace, .ec-hero, .metric-grid, .cross-stat, .date-chip, .date-rail, .sky-section,
+  .workspace, .ec-hero, .metric-grid, .date-chip, .date-rail, .sky-section,
   .sunset-section, .cross-section, .forecast-section, .marine-section, .account-panel,
   .search-results, .region-popover, .map-panel-inner, .toast {
     background: linear-gradient(160deg, rgba(28, 52, 82, .94), rgba(12, 26, 46, .98));
@@ -2449,19 +2543,13 @@ body.sea-active .site-header.over-content {
   -webkit-backdrop-filter: blur(9px);
   backdrop-filter: blur(9px);
 }
-body.sea-active :is(.hero-brief,button,input) { text-shadow: none; }
+body.sea-active :is(.ai-bubble,button,input) { text-shadow: none; }
 body.sea-active :is(.ambient-strip,.ec-hero) {
   border-radius: var(--r-lg);
   padding: 12px 16px;
 }
 body.sea-active .ambient-strip { margin-top: 8px; flex-wrap: wrap; padding: 9px 12px; }
 body.sea-active .ec-hero { padding-block: 18px; }
-body.sea-active #sea-clock {
-  background: #0a2d477a;
-  border-radius: 18px;
-  padding: 4px 10px;
-}
-body.sea-active #sea-tools { padding-block: 8px 4px; }
 body.sea-active #sea-open { box-shadow: inset 0 1px 0 #fff9, 0 2px 8px #03223835; }
 #sea-tools:not([hidden]), #sea-view:not([hidden]) {
   display: flex;
@@ -2472,8 +2560,7 @@ body.sea-active #sea-open { box-shadow: inset 0 1px 0 #fff9, 0 2px 8px #03223835
   color: white;
 }
 #sea-tools {
-  padding: 6px 4px 0;
-  min-height: 40px;
+  padding: 8px 0 4px;
   justify-content: flex-end;
 }
 #sea-clock {
@@ -2481,13 +2568,20 @@ body.sea-active #sea-open { box-shadow: inset 0 1px 0 #fff9, 0 2px 8px #03223835
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 5px #01233c;
 }
-#sea-tools button, #sea-view button, #sea-caption {
+#sea-clock, #sea-tools button, #sea-view button, #sea-caption {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
   border: 1px solid #ffffff42;
   color: white;
   font: inherit;
   background: #072d46ad;
-  border-radius: 24px;
-  padding: 7px 12px;
+  border-radius: var(--pill-radius);
+  padding: 0 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  box-shadow: inset 0 1px 0 #ffffff26, 0 2px 6px #00182b1a;
 }
 #sea-tools button:disabled { opacity: .65; }
 #sea-tools #sea-open:not(:disabled), #sea-view button {
@@ -2506,9 +2600,7 @@ body.sea-immersive { overflow: hidden; }
 body.sea-immersive .site-header, body.sea-immersive .page-shell { visibility: hidden; }
 html:has(.sea-immersive)::before { opacity: 0; }
 @media (max-width: 600px) {
-  #sea-tools { padding-inline: 0; }
-  #sea-tools button { min-height: 34px; padding-inline: 9px; }
-  #sea-clock { font-size: 11px; }
+  #sea-tools button, #sea-clock, #sea-caption, #sea-view button { padding-inline: 11px; }
   body.sea-active .ambient-strip { padding: 8px; }
   body.sea-active .ec-hero { padding: 14px 12px; }
 }

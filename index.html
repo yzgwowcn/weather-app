@@ -96,7 +96,7 @@
         </div>
         <div class="location-search">
           <div class="location-search-row">
-            <input type="search" id="location-search" class="location-search-input" placeholder="搜索任意地点…" autocomplete="off" aria-label="搜索任意地点">
+            <input type="search" id="location-search" class="location-search-input" placeholder="搜索地点" autocomplete="off" aria-label="搜索任意地点">
             <button type="button" id="map-btn" class="map-btn" disabled title="地图选点（高德）" aria-label="地图选点"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.5v11"/><path d="M9 7.5v11"/></svg></button>
             <button type="button" id="coord-toggle" class="coord-toggle" aria-expanded="false" title="手动输入经纬度" aria-label="经纬度选点"><i data-lucide="crosshair"></i></button>
           </div>
@@ -204,9 +204,6 @@
       <!-- 极简透明状态控制带：零厚重边框，把上半屏天空完全留给主结论 -->
       <section class="ambient-strip" aria-label="视图与范围控制">
         <div class="ambient-strip-left">
-          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>WEATHER INTELLIGENCE · HAINAN</p>
-          <span class="strip-sep" aria-hidden="true">·</span>
-          <p class="intro-copy">看见晴天，再出发</p>
           <button type="button" id="return-hainan-btn" class="return-home-btn hidden">↩ 回到海南</button>
           <p class="source-status" id="data-status" role="status"><span class="status-dot" aria-hidden="true"></span><span class="status-text">同步中</span></p>
         </div>
@@ -243,12 +240,11 @@
         </div>
       </div>
 
-      <div id="loading" class="loading hidden" role="status"><span class="spinner"></span>正在汇集最新模型数据</div>
+      <div id="loading" class="loading hidden" role="status"><span class="spinner"></span>正在更新天气</div>
       <section id="result" class="result" aria-live="polite"></section>
     </main>
 
     <footer class="footer">
-      <p>以 ECMWF（EC）为主判断：EC 集合晴好率是 51 个成员满足页面条件的比例，GFS、JMA、CMA 仅作交叉验证，模型分歧不是历史准确率证明。</p>
       <p>台风、大风、暴雨、乘船与涉海活动，请以当地气象台、码头和景区通知为准。</p>
     </footer>
   </div>

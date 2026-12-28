@@ -224,26 +224,19 @@
     }
   }
 
-  // 应用当前区域文案（标题/meta/eyebrow/首屏/顶栏/页脚），供初始化与切换共用
+  // 应用当前区域文案（标题、顶栏和页脚），供初始化与切换共用
   function applyRegionTexts() {
     const t = REGION_TEXTS[state.region];
     document.title = t.title;
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute('content', t.metaDescription);
-    const eyebrow = document.querySelector('.eyebrow');
-    if (eyebrow) eyebrow.innerHTML = `<span class="eyebrow-line" aria-hidden="true"></span>${t.eyebrow}<span class="eyebrow-line" aria-hidden="true"></span>`;
-    const introCopy = document.querySelector('.intro-copy');
-    if (introCopy) introCopy.textContent = '看见晴天，再出发';
     const xhsLink = document.querySelector('.xhs-link');
     if (xhsLink) {
       xhsLink.setAttribute('aria-label', t.xhsAria);
       xhsLink.setAttribute('title', t.xhsAria);
     }
-    const footers = document.querySelectorAll('.footer p');
-    if (footers.length >= 2) {
-      footers[0].textContent = t.footer[0];
-      footers[1].textContent = t.footer[1];
-    }
+    const footer = document.querySelector('.footer p');
+    if (footer) footer.textContent = t.footer;
     updateRegionChrome();
     syncAtmosphere();
   }
@@ -459,7 +452,7 @@
   };
   function stableDestLabel(dest) {
     if (dest.id && SHORT_DEST_LABELS[dest.id]) return SHORT_DEST_LABELS[dest.id];
-    const raw = String(dest.name || '').replace(/（.*?）/g, '');
+    const raw = String(dest.name || '').replace(/\s*[(（].*?[)）]/g, '');
     const parts = raw.split('·');
     if (parts.length >= 2) return parts[parts.length - 1].slice(0, 5);
     return raw.slice(0, 5);
@@ -599,8 +592,8 @@
     const open = wrap.classList.contains('open');
     const summaryState = liveCount === rows.length ? 'live' : liveCount > 0 ? 'partial' : 'dead';
     wrap.innerHTML =
-      '<button type="button" class="model-summary ' + summaryState + '" aria-expanded="' + open + '">' +
-        '<span class="model-name"><i class="status-dot" aria-hidden="true"></i>' + liveCount + '/' + rows.length + ' 模型可用</span>' +
+      '<button type="button" class="model-summary ' + summaryState + '" aria-label="' + liveCount + '/' + rows.length + ' 模型可用" aria-expanded="' + open + '">' +
+        '<span class="model-name"><i class="status-dot" aria-hidden="true"></i>' + liveCount + '/' + rows.length + ' <span class="model-label">模型可用</span></span>' +
         '<span class="model-toggle" aria-hidden="true"></span>' +
       '</button>' +
       '<div class="model-detail">' +
@@ -620,14 +613,15 @@
     const textEl = el.querySelector('.status-text');
     if (!textEl) return;
     if (!ok) {
-      textEl.textContent = f && f.error ? '数据：暂不可用' : '数据：尚未查询';
+      textEl.textContent = f && f.error ? '预报暂不可用' : '等待查询';
     } else {
       const last = String(f.hourly.time[f.hourly.time.length - 1]).slice(0, 16).replace('T', ' ');
-      textEl.textContent = '预报覆盖至 ' + last + '（北京时间）';
+      textEl.textContent = '预报至 ' + last.slice(5).replace('-', '/') + ' · 北京时间';
     }
     renderModelTable();
   }
   function renderResult(options = {}) {
+    const expanded = [...resultEl.querySelectorAll('details[open][id]')].map(el => el.id);
     const oldScroll = resultEl.querySelector('.sky-view-pane:not([hidden]) .sky-scroll');
     const fromProb = parseFloat(resultEl.querySelector('.probability-orb strong')?.textContent);
     const scrollLeft = oldScroll ? oldScroll.scrollLeft : 0;
@@ -644,6 +638,10 @@
       skyView: state.skyView, aiAnalyses: state.aiAnalyses,
       aiStatus: state.aiStatus, aiSeenDates: state.aiSeenDates, sunsetMode: state.sunsetMode,
     });
+    for (const id of expanded) {
+      const detail = document.getElementById(id);
+      if (detail && resultEl.contains(detail)) detail.open = true;
+    }
     if (transition) {
       // 强制一次重排以保证连续切换（如 亚龙湾→陵水→万宁）时弹性动效完整重播
       void resultEl.offsetWidth;
@@ -678,22 +676,19 @@
     syncPillGlider(resultEl.querySelector('.sunset-switch'), { key: 'sunset-switch', animate: transition === 'sunset' });
     const nextProb = parseFloat(resultEl.querySelector('.probability-orb strong')?.textContent);
     animateDialSpring(fromProb, nextProb, transition === 'query' || transition === 'days');
-    // 恢复持久选中时刻的详情浮层；若未显式选中则轻亮当前日 14:00 节点（参考图浮窗效果）
+    // 仅在用户选中小时后恢复浮层。切换日期时只定位图表。
     const activeChart = resultEl.querySelector('.sky-view-pane:not([hidden]) [data-sky-chart]');
     if (activeChart) {
       if (state.skyIndex != null) {
         const hit = activeChart.querySelector(`.sky-hit[data-index="${state.skyIndex}"]`);
         if (hit) updateSkyCursor(activeChart, hit);
-      } else {
+      } else if (transition.startsWith('date-')) {
         const dates = state.bundle?.forecast?.daily?.time || [];
         const dayIdx = Math.max(0, dates.indexOf(state.selectedDate || dates[0]));
         const defaultHit = activeChart.querySelector(`.sky-hit[data-index="${dayIdx * 24 + 14}"]`);
         if (defaultHit && newScroll) {
           const x = Number(defaultHit.dataset.x);
-          if (transition.startsWith('date-')) newScroll.scrollLeft = Math.max(0, x - newScroll.clientWidth / 2);
-          if (x >= newScroll.scrollLeft && x < newScroll.scrollLeft + newScroll.clientWidth) {
-            updateSkyCursor(activeChart, defaultHit);
-          }
+          newScroll.scrollLeft = Math.max(0, x - newScroll.clientWidth / 2);
         }
       }
     }
@@ -892,7 +887,7 @@
     queryBtnEl.disabled = true;
     queryBtnEl.classList.add('is-spinning');
     if (resultEl.children.length) resultEl.classList.add('is-switching');
-    loadingEl.textContent = `正在汇集 ${state.dest.name} 附近的模型数据`;
+    loadingEl.textContent = `正在更新${state.dest.name}的天气`;
     loadingEl.classList.remove('hidden');
     resultEl.setAttribute('aria-busy', 'true');
     resultEl.inert = true;
@@ -987,6 +982,16 @@
         syncPillGlider(regionTabsEl, { key: 'region-tab', animate: false });
       }
     }, { passive: true });
+    // 背景载入与面板尺寸变化也会改变分段按钮宽度。
+    if (window.ResizeObserver) {
+      const controlResize = new ResizeObserver((entries) => {
+        for (const { target } of entries) {
+          syncPillGlider(target, { key: target === daysGroupEl ? 'days' : 'scene', animate: false });
+        }
+      });
+      if (sceneTimeGroupEl) controlResize.observe(sceneTimeGroupEl);
+      controlResize.observe(daysGroupEl);
+    }
     // 首屏内容（目的地/文案/状态）就绪即展示页面；天气数据查询由 #loading 提示
     hideBootSplash();
     applySavedPrefs();

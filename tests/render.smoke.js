@@ -101,11 +101,17 @@ const checks = ['ec-hero', 'verdict-badge good', 'EC 集合晴好率', '100%', '
 for (const c of checks) {
   if (!html.includes(c)) { console.error('MISSING:', c); process.exit(1); }
 }
+// 自动命名的坐标按纬度、经度分行，兼容收藏中的两种括号。
+for (const name of ['自选点 (18.28°N, 109.52°E)', '自选点（18.28°N，109.52°E）', '自选点 (18.28°S, 109.52°W)']) {
+  const view = renderWeatherApp(bundle, { ...dest, name }, 3);
+  const [lat, lon] = name.match(/[0-9.]+°[NSEW]/g);
+  if (!view.includes(`自选点<span class="hero-coords"><span>${lat}</span><span>${lon}</span></span>`)) throw new Error('坐标排版 ' + name);
+}
 // 预设点 AI 文案只替换解释层，核心 EC 数值与结论仍由规则引擎输出；外部文本必须转义。
 const htmlAi = renderWeatherApp(bundle, dest, 3, null, { aiAnalyses: {
   [DAYS[0]]: { summary: '晴好窗口稳定', reason: '低中云较少', uncertainty: '集合一致', glassSea: '<08:00–10:00较佳候选>', advice: '<注意防晒>' },
 } });
-for (const c of ['DEEPSEEK 天气分析', 'ai-avatar', 'ai-bubble', 'ai-glass-sea', 'data-ai-typing="true"', '晴好窗口稳定', '低中云较少', '集合一致', '&lt;08:00–10:00较佳候选&gt;', '&lt;注意防晒&gt;', '玻璃海候选', '有效浪高≤0.4 m', '100%', '51 成员满足']) {
+for (const c of ['DeepSeek 出行简报', 'id="brief-reasons"', 'ai-avatar', 'ai-bubble', 'ai-glass-sea', 'data-ai-typing="true"', '晴好窗口稳定', '低中云较少', '集合一致', '&lt;08:00–10:00较佳候选&gt;', '&lt;注意防晒&gt;', '玻璃海候选', '有效浪高≤0.4 m', '100%', '51 成员满足']) {
   if (!htmlAi.includes(c)) { console.error('AI RENDER MISSING:', c); process.exit(1); }
 }
 if (htmlAi.includes('<注意防晒>') || htmlAi.includes('<08:00–10:00较佳候选>')) { console.error('AI RENDER XSS'); process.exit(1); }
@@ -114,14 +120,14 @@ const htmlAiSeen = renderWeatherApp(bundle, dest, 3, null, { aiAnalyses: {
 }, aiSeenDates: new Set([DAYS[0]]) });
 if (htmlAiSeen.includes('data-ai-typing="true"')) { console.error('AI TYPEWRITER REPEATED'); process.exit(1); }
 const htmlAiLoading = renderWeatherApp(bundle, dest, 3, null, { aiStatus: 'loading' });
-for (const c of ['ai-analysis ai-loading', 'DeepSeek 正在分析', '正在结合 EC 集合、分层云与近海浪场分析', 'ai-loading-dots']) {
+for (const c of ['ai-analysis ai-loading', 'DeepSeek 正在分析', '正在更新简报', 'ai-loading-dots']) {
   if (!htmlAiLoading.includes(c)) { console.error('AI LOADING MISSING:', c); process.exit(1); }
 }
 const htmlAiRetrying = renderWeatherApp(bundle, dest, 3, null, { aiStatus: 'retrying' });
-if (!htmlAiRetrying.includes('正在进行一次安全重试')) { console.error('AI RETRY COPY MISSING'); process.exit(1); }
+if (!htmlAiRetrying.includes('正在重试')) { console.error('AI RETRY COPY MISSING'); process.exit(1); }
 if (htmlAi.includes('ai-loading')) { console.error('AI READY STILL LOADING'); process.exit(1); }
 const htmlAiUnavailable = renderWeatherApp(bundle, dest, 3, null, { aiStatus: 'unavailable' });
-for (const c of ['ai-analysis ai-unavailable', 'DeepSeek 分析暂未完成', '当前出行结论仍由气象规则正常提供']) {
+for (const c of ['day-brief', 'ai-unavailable', '智能简报暂不可用']) {
   if (!htmlAiUnavailable.includes(c)) { console.error('AI UNAVAILABLE MISSING:', c); process.exit(1); }
 }
 // 概率环形图：SVG 环（pathLength=100，dasharray 即百分比；全成员晴好 → 100 100）
@@ -129,7 +135,7 @@ for (const c of ['prob-ring', 'prob-arc', 'prob-track', 'stroke-dasharray="100 1
   if (!html.includes(c)) { console.error('PROB-RING MISSING:', c); process.exit(1); }
 }
 // 逐日卡片展开区：当天逐小时低云/中云/降雨量曲线（横向滚动 + 命中条 + 准星/tooltip）
-for (const c of ['cloud-scroll', 'cloud-chart', 'cloud-line low', 'cloud-line mid', 'cloud-hit', 'cloud-crosshair', 'cloud-tooltip', '1 小时间隔 · 24 点 · 综合预报', 'legend-low', 'legend-mid', 'legend-precip']) {
+for (const c of ['cloud-scroll', 'cloud-chart', 'cloud-line low', 'cloud-line mid', 'cloud-hit', 'cloud-crosshair', 'cloud-tooltip', '逐小时云雨', '相对雨量', 'legend-low', 'legend-mid', 'legend-precip']) {
   if (!html.includes(c)) { console.error('CLOUD CURVE MISSING:', c); process.exit(1); }
 }
 // 选中第二天（有降雨）验证曲线细节：低云/中云 2 条线、24 条命中、7 根降雨柱
@@ -178,7 +184,7 @@ if (!(iRail < iHero && iHero < iSky && iSky < iSunset && iSunset < iCross)) { co
 const htmlF = renderWeatherApp(bundle, dest, 3, DAYS[2], { skyView: 'forecast', skyIndex: 32 });
 if (!htmlF.includes('data-sky-view="ec" hidden') || !htmlF.includes('sky-crosshair-line')) { console.error('VIEW/SKY FAIL'); process.exit(1); }
 
-// 雷雨日：云量低但有雷阵雨 → 适合出行 + 雷雨注意时段徽章 + 低中云提示文案
+// 雷雨日：云量低但有雷阵雨 → 适合出行 + 雷雨注意时段徽章
 const thunderCodes = Array(24).fill(0);
 thunderCodes[13] = 95; thunderCodes[14] = 95; thunderCodes[15] = 96; // 13:00–15:00
 const thunderBundle = {
@@ -187,10 +193,18 @@ const thunderBundle = {
   ensembles: { 'ECMWF IFS 集合': { hourly: ens(Array.from({ length: 51 }, () => ({ low: 20, mid: 20, high: 90, precip: 0, wind: 20, codes: thunderCodes }))) }, 'GFS 集合': { hourly: ens(members.slice(0, 3)) } },
 };
 const htmlT = renderWeatherApp(thunderBundle, dest, 3, null, {});
-for (const c of ['verdict-badge good', '13:00–15:00 有雷阵雨，注意避雨', 'lightning-bolt.svg', '海边天色重点看低云与中云', '数值越低天色越通透']) {
+for (const c of ['verdict-badge good', '13:00–15:00 有雷阵雨，注意避雨', 'lightning-bolt.svg']) {
   if (!htmlT.includes(c)) { console.error('THUNDER/COPY MISSING:', c); process.exit(1); }
 }
 if (!htmlT.includes('data-mood="thunder"')) { console.error('THUNDER MOOD FAIL'); process.exit(1); }
+for (const copy of ['每小时一个数据点', '海边天色重点看', '历史准确率证明', '数值越低天色越通透',
+  '横向滚动查看全部时段', '连续光谱', 'HOURLY SKY PROFILE', '薄云与霞光参考']) {
+  if (htmlT.includes(copy)) throw new Error('页面出现重复说明 ' + copy);
+}
+for (const id of ['sunset-parameters','model-comparison']) {
+  if (!html.includes('id="' + id + '"') || html.includes('id="' + id + '" open')) throw new Error(id);
+}
+if (html.indexOf('id="sec-cross"') < html.indexOf('id="sec-outlook"')) throw new Error('模型明细应放在预报之后');
 // 天气图标：meteocons Lottie 容器（js/icons.js 播放），hero 与逐日卡片均使用
 for (const c of ['data-lottie="clear-day"', 'weather-lottie weather-symbol', 'weather-lottie forecast-symbol']) {
   if (!htmlT.includes(c)) { console.error('ICON FAIL:', c); process.exit(1); }
