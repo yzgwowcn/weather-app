@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const css = fs.readFileSync('css/style.css', 'utf8');
 
-for (const key of ['.ai-avatar', '.ai-bubble', '.ai-glass-sea', '.glass-sea-detail', '.glass-sea-window', '.ai-analysis.typing', '.ai-loading-dots', '.ai-unavailable-copy', '.result.stable-update .ec-hero', '@keyframes ai-caret', '@keyframes ai-loading-dot']) {
+for (const key of ['.ai-avatar', '.ai-bubble', '.ai-glass-sea', '.glass-sea-detail', '.glass-sea-window', '.ai-analysis.typing', '.ai-loading-dots', '.day-brief .ai-unavailable', '.result.stable-update .ec-hero', '@keyframes ai-caret', '@keyframes ai-loading-dot']) {
   if (!css.includes(key)) { console.error('AI bubble style MISSING:', key); process.exit(1); }
 }
 
@@ -20,7 +20,7 @@ for (const key of ['--glass-border', '--glass-highlight', 'padding-box', 'border
   if (!css.includes(key)) { console.error('Liquid Glass missing:', key); process.exit(1); }
 }
 // 亚克力面板：五个玻璃面板必须使用 backdrop-filter 模糊
-const glassPanels = ['.workspace', '.ec-hero', '.metric-grid', '.cross-stat', '.date-chip'];
+const glassPanels = ['.workspace', '.ec-hero', '.metric-grid', '.sky-section', '.date-chip'];
 for (const sel of glassPanels) {
   const idx = css.indexOf(`${sel} {`);
   if (idx === -1) { console.error('glass panel selector missing:', sel); process.exit(1); }

@@ -42,7 +42,7 @@ const server = http.createServer((req, res) => {
   check('命中区小时点', (await page.locator('.sky-hit').count()) > 100, `hits=${await page.locator('.sky-hit').count()}`);
   check('外部模型验证统计', await page.locator('.cross-stat').count() === 3);
   const statText = await page.locator('.cross-stats').textContent();
-  check('支持/反对/缺失数值', /支持\s*\d+[\s\S]*?反对\s*\d+[\s\S]*?缺失\s*\d+/.test(statText.replace(/\s+/g, ' ')), statText.replace(/\s+/g, ' ').slice(0, 60));
+  check('一致/分歧/缺失数值', /一致\s*\d+[\s\S]*?分歧\s*\d+[\s\S]*?缺失\s*\d+/.test(statText.replace(/\s+/g, ' ')), statText.replace(/\s+/g, ' ').slice(0, 60));
   check('body mood 已应用', /sunny|cloudy|rain|windy|storm|thunder|neutral/.test(await page.getAttribute('body', 'data-mood')), await page.getAttribute('body', 'data-mood'));
 
   // 雨滴特效：canvas 存在，且 RainFX 随 mood 启停
@@ -117,7 +117,7 @@ const server = http.createServer((req, res) => {
   const curveLines = await page.locator('.forecast-card.selected .cloud-line').count();
   check('展开区云量曲线两条线', curveLines === 2, `lines=${curveLines}`);
   const curveHead = await page.locator('.forecast-card.selected .cloud-curve-head').textContent();
-  check('云量曲线标注 1 小时间隔', /1 小时间隔 · 24 点/.test(curveHead.replace(/\s+/g, ' ')), curveHead.replace(/\s+/g, ' '));
+  check('云量曲线标注逐小时与数据源', /逐小时云雨\s*综合预报/.test(curveHead.replace(/\s+/g, ' ')), curveHead.replace(/\s+/g, ' '));
   check('每日详情包含玻璃海候选', await page.locator('.forecast-card.selected .glass-sea-detail').count() === 1);
   const glassText = await page.locator('.forecast-card.selected .glass-sea-detail').textContent();
   check('玻璃海候选状态明确', /较佳候选|可以关注|暂无明显窗口|海况数据待补充/.test(glassText), glassText.trim().replace(/\s+/g, ' '));

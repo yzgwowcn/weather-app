@@ -132,14 +132,6 @@ const SKY_LAYERS = [
 function weatherMeta(code) { return WEATHER_META[code] || ['天气变化', 'clear-day']; }
 function weekdayCN(date) { return ['日', '一', '二', '三', '四', '五', '六'][new Date(`${date}T00:00:00Z`).getUTCDay()]; }
 function dateLabel(date) { return `${date.slice(5, 7)}.${date.slice(8, 10)} · 周${weekdayCN(date)}`; }
-function horizonText(index) { return index <= 2 ? '近期判断' : index <= 6 ? '留意变化' : '趋势参考'; }
-function probabilityWord(value) {
-  if (value == null) return '晴好率待补充';
-  if (value >= 75) return '晴好把握大';
-  if (value >= 50) return '有晴好窗口';
-  if (value >= 25) return '晴好不稳定';
-  return '晴好机会低';
-}
 function cloudWord(cloud) {
   if (cloud == null) return '—';
   if (cloud < 25) return '开阔少云';
@@ -160,9 +152,9 @@ function dailyData(forecast, index) {
     low: daily.temperature_2m_min[index], high: daily.temperature_2m_max[index],
   };
 }
-function metricTile(label, value, note, tone = '', iconKey = '') {
+function metricTile(label, value, tone = '', iconKey = '') {
   const ico = iconKey && METRIC_ICONS[iconKey] ? METRIC_ICONS[iconKey] : '';
-  return `<div class="metric-tile ${tone}"><span class="metric-label">${ico}<span>${label}</span></span><strong>${value}</strong><small>${note}</small></div>`;
+  return `<div class="metric-tile ${tone}"><span class="metric-label">${ico}<span>${label}</span></span><strong>${value}</strong></div>`;
 }
 
 // ---- SVG 天空剖面 ---------------------------------------------------------
@@ -363,36 +355,27 @@ function renderSkySection(cloudSeries, dates, skyView, skyIndex, sunTimes = null
           <div class="sky-tooltip" role="status"></div>
         </div>
       </div>
-      <p class="sky-source">${view.title} · 每小时一个数据点，横向滚动或悬停查看逐小时云量与日出日落节点</p>
     </div>`).join('');
   const buttons = views.map((view) => `
     <button type="button" class="sky-view-btn ${view.key === skyView ? 'active' : ''}" data-sky-view="${view.key}" aria-pressed="${view.key === skyView}">${view.label}</button>`).join('');
   return `
-  <section id="sec-sky" class="sky-section" aria-label="EC 天空剖面">
+  <section id="sec-sky" class="sky-section" aria-label="逐小时云量">
     <div class="section-heading sky-heading">
-      <div class="sky-heading-left">
-        <div><p class="section-kicker">HOURLY SKY PROFILE</p><h2>天空剖面 · 逐小时分层云量与日照轴</h2></div>
-      </div>
+      <h2>逐小时云量</h2>
       <div class="sky-heading-right">
-        <div class="sky-legends" aria-hidden="true"><span class="legend low">低云</span><span class="legend mid">中云</span><span class="legend high">高云</span></div>
+        <div class="sky-legends" aria-hidden="true"><span class="legend low">低云</span><span class="legend mid">中云</span><span class="legend high">高云</span><span class="legend daytime">08–18 时</span></div>
         <div class="sky-switch" role="group" aria-label="云图数据源切换">${buttons}</div>
       </div>
     </div>
-    <p class="sky-note">${regionTexts().skyNote}</p>
     ${panes}
   </section>`;
 }
 
 // ---- 首屏各区块 -----------------------------------------------------------
 
-// 出行建议徽章样式与补充语义映射（避免与主标题重复同一词）
-const ADVICE_META = {
-  recommended: { cls: 'good', tag: '日间晴好窗口' },
-  suitable: { cls: 'good', tag: '具备出行条件' },
-  caution: { cls: 'caution', tag: '建议备选时段' },
-  watch: { cls: 'watch', tag: '临近再确认' },
-  avoid: { cls: 'bad', tag: '建议调整行程' },
-  none: { cls: 'none', tag: '待补充' },
+const ADVICE_CLASS = {
+  recommended: 'good', suitable: 'good', caution: 'caution',
+  watch: 'watch', avoid: 'bad', none: 'none',
 };
 
 function renderEcHero(day, assessment, destination, aiAnalysis, aiAnimate, aiStatus) {
@@ -401,16 +384,12 @@ function renderEcHero(day, assessment, destination, aiAnalysis, aiAnimate, aiSta
   const ensembleOverturn = finalSuitable && main && !main.suitable;
   const [condition] = weatherMeta(day.code);
   const advice = assessment.advice || { level: 'none', text: '数据待补充', note: '' };
-  const adviceMeta = ADVICE_META[advice.level] || ADVICE_META.none;
-  const verdict = { text: advice.text, cls: adviceMeta.cls, tag: adviceMeta.tag };
-  const basis = main
-    ? `遮蔽云量 ${Math.round(main.maskMean)}% · 累计降水 ${main.precipitationSum.toFixed(1)} mm · 平均风速 ${Math.round(main.windMean)} km/h`
-    : 'EC 主运行暂未返回，页面依据综合预报示意。';
+  const verdict = { text: advice.text, cls: ADVICE_CLASS[advice.level] || 'none' };
   const skySummary = main
     ? `${cloudWord(main.maskMean)}${main.highMean != null && main.highMean >= 60 && main.maskMean < 45 ? '（高云偏多，阳光略柔）' : ''}`
     : `${condition}，${cloudWord(day.cloud)}`;
   const overturnNote = ensembleOverturn
-    ? `EC 集合晴好率 ${Metrics.formatPercent(assessment.probability)}，主运行与集合方向相反，以集合晴好率为准。`
+    ? 'EC 主预报不看好出行，集合预报偏晴。'
     : '';
   const thunder = main && main.thunderWindows.length
     ? `<p class="thunder-window"><img class="thunder-icon" src="assets/icons/lightning-bolt.svg" alt="" aria-hidden="true">${formatWindows(main.thunderWindows)} 有雷阵雨，注意避雨</p>` : '';
@@ -426,64 +405,53 @@ function renderEcHero(day, assessment, destination, aiAnalysis, aiAnimate, aiSta
   } : null;
   const pendingAi = ['loading', 'settling', 'generating', 'retrying'].includes(aiStatus);
   const unavailableAi = ['unavailable', 'version_mismatch', 'retryable'].includes(aiStatus);
-  const loadingCopy = aiStatus === 'settling'
-    ? '最新一轮气象数据正在同步，稍后开始分析'
-    : aiStatus === 'generating'
-      ? '正在等待同一预报版本的共享分析'
-      : aiStatus === 'retrying'
-        ? '刚才响应较慢，正在进行一次安全重试'
-        : '正在结合 EC 集合、分层云与近海浪场分析';
-  const briefFallback = `<div class="ai-analysis ai-rule-brief" aria-label="EC 气象简报">
-        <span class="ai-avatar" aria-hidden="true">EC</span>
-        <div class="ai-bubble">
-          <span class="ai-analysis-label">✦ EC 气象简报</span>
-          <p class="ai-summary">${verdict.text} · ${skySummary}。</p>
-          <p class="ai-reason">${basis}。</p>
-          ${advice.note ? `<p class="ai-advice">${advice.note}</p>` : ''}
-        </div>
+  const loadingCopy = aiStatus === 'retrying' ? '正在重试' : '正在更新简报';
+  const firstWindow = day.glassSea?.windows?.[0];
+  const place = destination.name.replace(/^自选点\s*[(（]([\d.°NS]+)[,，]\s*([\d.°EW]+)[)）]$/, '自选点<span class="hero-coords"><span>$1</span><span>$2</span></span>');
+  const dailyRange = Number.isFinite(day.low) && Number.isFinite(day.high)
+    ? (Math.round(day.low) === Math.round(day.high) ? '' : Math.round(day.low) + '–') + Math.round(day.high) + '°C' : '';
+  const briefFallback = `<div class="day-brief">
+        <p><strong>${skySummary}</strong> ${dailyRange}</p>
+        ${!main ? '<p>EC 暂缺，显示综合预报</p>' : ''}
+        ${firstWindow ? `<p>玻璃海时段 <b>${GlassSea.hourLabel(firstWindow)}</b></p>` : ''}
+        ${unavailableAi ? `<small class="ai-unavailable" role="status">${aiStatus === 'version_mismatch' ? '预报已更新，请刷新简报' : '智能简报暂不可用'}</small>` : ''}
       </div>`;
   const narrative = ai
     ? `<div class="ai-analysis ${aiAnimate ? 'typing' : ''}" aria-label="DeepSeek 智能分析" ${aiAnimate ? `data-ai-typing="true" data-ai-date="${day.date}"` : ''}>
         <span class="ai-avatar" aria-hidden="true">DS</span>
         <div class="ai-bubble">
-          <span class="ai-analysis-label">✦ DEEPSEEK 天气分析</span>
+          <span class="ai-analysis-label">DeepSeek 出行简报</span>
           <p class="ai-summary" data-ai-text>${ai.summary}</p>
-          <p class="ai-reason" data-ai-text>${ai.reason}</p>
           ${ai.glassSea ? `<p class="ai-glass-sea" data-ai-text>${ai.glassSea}</p>` : ''}
           <p class="ai-advice" data-ai-text>${ai.advice}</p>
+          <details id="brief-reasons" class="forecast-more">
+            <summary>预报依据</summary>
+            <p class="ai-reason">${ai.reason}</p>
+            <p class="ai-uncertainty">${ai.uncertainty}</p>
+          </details>
         </div>
       </div>`
     : pendingAi
       ? `<div class="ai-analysis ai-loading" role="status" aria-live="polite" aria-label="DeepSeek 正在分析">
           <span class="ai-avatar" aria-hidden="true">DS</span>
           <div class="ai-bubble">
-            <span class="ai-analysis-label">✦ DEEPSEEK 天气分析</span>
+            <span class="ai-analysis-label">DeepSeek 出行简报</span>
             <p class="ai-loading-copy">${loadingCopy}<span class="ai-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
           </div>
         </div>`
-      : unavailableAi
-        ? `<div class="ai-analysis ai-unavailable" role="status" aria-live="polite" aria-label="DeepSeek 分析暂未完成">
-            <span class="ai-avatar" aria-hidden="true">DS</span>
-            <div class="ai-bubble">
-              <span class="ai-analysis-label">✦ DEEPSEEK 天气分析</span>
-              <p class="ai-summary">${verdict.text} · ${skySummary}。</p>
-              <p class="ai-unavailable-copy">${aiStatus === 'version_mismatch' ? '气象数据刚刚更新，请再次点击“更新判断”获取对应版本分析。' : '本次 AI 分析暂未完成，当前出行结论仍由气象规则正常提供。'}</p>
-            </div>
-          </div>`
-        : briefFallback;
+      : briefFallback;
   return `
   <section id="sec-verdict" class="ec-hero" data-mood="${assessment.weatherMood.mood}" data-cloud="${day.cloud < 30 ? 'clear' : day.cloud < 60 ? 'partly' : 'cloudy'}" data-thunder-intensity="${Metrics.thunderIntensity(day, main)}">
     <div class="ec-verdict">
-      <p class="section-kicker"><span>ECMWF 主运行 · 08:00–18:00</span><span class="hero-date-tag">${dateLabel(day.date)}</span></p>
-      <h2 class="hero-place">${destination.name}</h2>
+      <p class="section-kicker"><span>${dateLabel(day.date)}</span><span>08:00–18:00</span></p>
+      <h2 class="hero-place">${place}</h2>
       <div class="verdict-row">
-        <span class="verdict-badge ${verdict.cls}"><i class="verdict-spark" aria-hidden="true">✦</i><strong>${verdict.text}</strong><em class="verdict-subtag">· ${verdict.tag}</em></span>
+        <span class="verdict-badge ${verdict.cls}"><strong>${verdict.text}</strong></span>
       </div>
       <div class="hero-periods">${lottieMarkup(day.iconCodes ?? [[], [], []], 'weather-symbol', finalSuitable, day.code, day.periodTemps)}</div>
       ${overturnNote ? `<p class="overturn-note">${overturnNote}</p>` : ''}
       ${thunder}
       ${gust}
-      <p class="sea-sky-tip">${regionTexts().seaTip}</p>
     </div>
     <div class="ec-probability">
       <div class="probability-orb ${assessment.probability == null ? 'unavailable' : ''}">
@@ -508,7 +476,6 @@ function renderEcHero(day, assessment, destination, aiAnalysis, aiAnimate, aiSta
     </div>
     <div class="hero-brief">
       ${narrative}
-      <p class="consistency-desc ${ai ? 'ai-uncertainty' : ''}">${ai ? ai.uncertainty : consistency.description}</p>
     </div>
   </section>`;
 }
@@ -518,37 +485,39 @@ function renderEcMetrics(assessment) {
   if (!main) {
     return `<section class="metric-grid" aria-label="判断依据"><div class="metric-tile"><span>遮蔽云量</span><strong>—</strong><small>EC 主运行暂缺</small></div></section>`;
   }
-  return `<section class="metric-grid" aria-label="EC 主结论判断依据">
-    ${metricTile('遮蔽云量', `${Math.round(main.maskMean)}%`, '低云与中云共同决定，数值越低天色越通透', 'cloud', 'cloud')}
-    ${metricTile('累计降水', `${main.precipitationSum.toFixed(1)} mm`, '日间累计，1 mm 以内为宜', '', 'rain')}
-    ${metricTile('平均风速', `${Math.round(main.windMean)} km/h`, '日间平均，30 km/h 以内为宜', '', 'wind')}
-    ${metricTile('高云参考', main.highMean == null ? '—' : `${Math.round(main.highMean)}%`, '薄云与霞光参考，不参与扣分', 'high-cloud', 'high')}
+  return `<section class="metric-grid" aria-label="ECMWF 主运行日间指标">
+    ${metricTile('遮蔽云量', `${Math.round(main.maskMean)}%`, 'cloud', 'cloud')}
+    ${metricTile('累计降水', `${main.precipitationSum.toFixed(1)} mm`, '', 'rain')}
+    ${metricTile('平均风速', `${Math.round(main.windMean)} km/h`, '', 'wind')}
+    ${metricTile('高云量', main.highMean == null ? '—' : `${Math.round(main.highMean)}%`, 'high-cloud', 'high')}
   </section>`;
 }
 
 function renderCrossModel(assessment) {
-  const { support, oppose, missing, direction, note } = assessment.crossModel;
+  const { support, oppose, missing, direction } = assessment.crossModel;
   const models = assessment.deterministic;
   const rows = ['NOAA GFS', 'JMA GSM', 'CMA GRAPES'].map((name) => {
     const model = models.find((item) => item.name === name);
     if (!model) {
       const failed = assessment.missingSources.includes(name);
-      return `<li><span>${name}</span><b class="caution">${failed ? '请求失败' : '数据不足'}</b><small>未参与验证</small></li>`;
+      return `<li><span>${name}</span><b class="caution">${failed ? '请求失败' : '数据不足'}</b></li>`;
     }
     const agree = direction != null && model.suitable === direction;
-    return `<li><span>${name}</span><b class="${agree ? 'support' : 'caution'}">${agree ? '支持 EC' : '与 EC 分歧'}</b><small>遮蔽 ${Math.round(model.maskMean)}% · 雨 ${model.precipitationSum.toFixed(1)} mm · 风 ${Math.round(model.windMean)} km/h</small></li>`;
+    return `<li><span>${name}</span><b class="${agree ? 'support' : 'caution'}">${direction == null ? 'EC 暂缺' : agree ? '与 EC 一致' : '与 EC 不同'}</b><small>遮蔽 ${Math.round(model.maskMean)}% · 雨 ${model.precipitationSum.toFixed(1)} mm · 风 ${Math.round(model.windMean)} km/h</small></li>`;
   }).join('');
   return `
   <section id="sec-cross" class="cross-section" aria-label="外部模型验证">
-    <div class="section-heading"><p class="section-kicker">CROSS-CHECK</p><h2>外部模型验证</h2></div>
-    <p class="cross-note">GFS、JMA、CMA 对 EC 主方向的交叉验证。这是模型分歧提示，不是历史准确率证明。</p>
-    <div class="cross-stats">
-      <div class="cross-stat support"><span>支持</span><b>${support}</b><small>与 EC 方向一致</small></div>
-      <div class="cross-stat oppose"><span>反对</span><b>${oppose}</b><small>与 EC 方向相反</small></div>
-      <div class="cross-stat missing"><span>缺失</span><b>${missing.length}</b><small>未返回或暂缺</small></div>
-    </div>
-    <ul class="cross-list">${rows}</ul>
-    ${note ? `<p class="cross-warn">${note}</p>` : ''}
+    <details id="model-comparison" class="forecast-more">
+      <summary>
+        <span class="compare-title">与 EC 对比</span>
+        ${direction == null ? '<span>EC 主预报暂缺</span>' : `<span class="cross-stats">
+          <span class="cross-stat support">一致 <b>${support}</b></span>
+          <span class="cross-stat oppose">分歧 <b>${oppose}</b></span>
+          <span class="cross-stat missing">缺失 <b>${missing.length}</b></span>
+        </span>`}
+      </summary>
+      <ul class="cross-list">${rows}</ul>
+    </details>
   </section>`;
 }
 
@@ -581,7 +550,6 @@ function renderDayRail(days, selectedDate) {
     <div class="date-rail-row">${chips}</div>
     <div class="date-rail-spectrum" aria-hidden="true">
       <div class="spectrum-bar" style="background:${spectrumGradient(days)}"></div>
-      <span class="spectrum-caption">逐日晴好率与日照通透连续光谱</span>
     </div>
   </nav>`;
 }
@@ -655,33 +623,30 @@ function renderGlassSeaDetail(glassSea) {
   if (!glassSea) return '';
   const labels = { excellent: '较佳候选', possible: '可以关注', none: '暂无明显窗口', unavailable: '海况数据待补充' };
   if (!glassSea.windows?.length) {
-    const note = glassSea.level === 'unavailable'
-      ? 'Marine 模式当前没有覆盖到该日，不能据此判断。'
-      : '当天风、浪、低中云或降水条件没有同时达到候选阈值，不影响一般海边出行判断。';
-    return `<div class="glass-sea-detail ${glassSea.level}"><div class="glass-sea-head"><span>玻璃海候选</span><strong>${labels[glassSea.level]}</strong></div><p>${note}</p></div>`;
+    return `<div class="glass-sea-detail ${glassSea.level}"><div class="glass-sea-head"><span>玻璃海候选</span><strong>${labels[glassSea.level]}</strong></div></div>`;
   }
   const windows = glassSea.windows.map((window) => `
     <div class="glass-sea-window ${window.level}">
       <strong>${GlassSea.hourLabel(window)}</strong><span>${labels[window.level]}</span>
       <small>有效浪高≤${window.maxWaveM.toFixed(1)} m · 风浪≤${window.maxWindWaveM.toFixed(1)} m · 涌浪≤${window.maxSwellM.toFixed(1)} m · 风≤${window.maxWindKmh} km/h</small>
     </div>`).join('');
-  return `<div class="glass-sea-detail ${glassSea.level}"><div class="glass-sea-head"><span>玻璃海候选</span><strong>${labels[glassSea.level]}</strong></div><div class="glass-sea-windows">${windows}</div><p>高云不单独否决候选；近海网格无法判断现场水质、岸边浪花与瞬时涌浪，请结合临近海况和景区实况。</p></div>`;
+  return `<div class="glass-sea-detail ${glassSea.level}"><div class="glass-sea-head"><span>玻璃海候选</span><strong>${labels[glassSea.level]}</strong></div><div class="glass-sea-windows">${windows}</div><p>水质、岸浪和涌浪以现场为准。</p></div>`;
 }
 
 function renderForecastCards(days, selectedDate, cloudCurves = {}) {
-  return `<section id="sec-outlook" class="forecast-section"><div class="section-heading"><p class="section-kicker">OUTLOOK</p><h2>逐日判断</h2></div>
+  return `<section id="sec-outlook" class="forecast-section"><div class="section-heading"><h2>逐日预报</h2></div>
     <div class="forecast-list">${days.map((day, index) => {
       const [condition] = weatherMeta(day.code);
       const active = day.date === selectedDate;
       const consistency = day.assessment.ec.memberConsistency;
       return `<article class="forecast-card ${active ? 'selected' : ''}">
         <button type="button" class="forecast-summary" data-select-date="${day.date}" aria-label="查看 ${dateLabel(day.date)} 的判断">
-          <div class="forecast-date"><span>${index === 0 ? '今天' : dateLabel(day.date)}</span><small>${horizonText(index)}</small></div>
+          <div class="forecast-date"><span>${index === 0 ? '今天' : '周' + weekdayCN(day.date)}</span><small>${day.date.slice(5).replace('-', '/')}</small></div>
           ${lottieMarkup(day.iconCodes ?? [[], [], []], 'forecast-symbol', day.assessment.finalSuitable === true, day.code)}
-          <div class="forecast-condition"><strong>${probabilityWord(day.assessment.probability)}</strong><span>${condition} · ${Math.round(day.low)}°–${Math.round(day.high)}°</span></div>
+          <div class="forecast-condition"><strong>${day.assessment.advice?.text || '数据待补充'}</strong><span>${condition} · ${Math.round(day.low)}°–${Math.round(day.high)}°</span></div>
           <div class="forecast-probability"><b>${Metrics.formatPercent(day.assessment.probability)}</b><small>${consistency.text}</small></div>
         </button>
-        ${active ? `<div class="forecast-detail">${renderGlassSeaDetail(day.glassSea)}${cloudCurves[day.date] ? `<div class="cloud-curve-wrap"><div class="cloud-curve-head"><span>当天逐小时低云 · 中云 · 降雨量</span><small>1 小时间隔 · ${cloudCurves[day.date].length} 点 · 综合预报</small></div><div class="cloud-scroll"><div class="cloud-chart" data-cloud-chart data-date="${day.date}" tabindex="0" role="application" aria-label="当天逐小时低云、中云与降雨量图，左右方向键移动准星">${renderCloudCurve(cloudCurves[day.date])}<div class="cloud-crosshair" aria-hidden="true"></div><div class="cloud-tooltip" role="status"></div></div></div><p class="cloud-note">低云与中云按百分比（左轴），降雨量为柱状（高度按当天最大值归一化），悬停或点击查看精确数值；横向滚动查看全部时段。</p><div class="cloud-curve-legend"><span class="legend-low">低云</span><span class="legend-mid">中云</span><span class="legend-precip">降雨量</span></div></div>` : '<p class="cloud-curve-empty">当天逐小时云量数据暂缺。</p>'}</div>` : ''}
+        ${active ? `<div class="forecast-detail">${renderGlassSeaDetail(day.glassSea)}${cloudCurves[day.date] ? `<div class="cloud-curve-wrap"><div class="cloud-curve-head"><span>逐小时云雨</span><small>综合预报</small></div><div class="cloud-scroll"><div class="cloud-chart" data-cloud-chart data-date="${day.date}" tabindex="0" role="application" aria-label="当天逐小时低云、中云与降雨量图，左右方向键移动准星">${renderCloudCurve(cloudCurves[day.date])}<div class="cloud-crosshair" aria-hidden="true"></div><div class="cloud-tooltip" role="status"></div></div></div><div class="cloud-curve-legend"><span class="legend-low">低云</span><span class="legend-mid">中云</span><span class="legend-precip">相对雨量</span></div></div>` : '<p class="cloud-curve-empty">当天逐小时云量数据暂缺。</p>'}</div>` : ''}
       </article>`;
     }).join('')}</div></section>`;
 }
@@ -694,7 +659,7 @@ function renderMarineCards(marine, destination) {
     const state = wave < 0.5 ? '平静' : wave < 1.25 ? '轻浪' : wave < 2.5 ? '中浪' : '大浪';
     return `<div class="marine-item"><span>${dateLabel(date)}</span><strong>${state}</strong><b>${wave.toFixed(1)} m</b></div>`;
   }).join('');
-  return cards ? `<section id="sec-marine" class="marine-section"><div class="section-heading"><p class="section-kicker">NEARSHORE</p><h2>近海海况</h2></div><div class="marine-list">${cards}</div><p class="section-note">海况是海洋网格模式指导，乘船、潜水与浮潜请以当天码头和景区通知为准。</p></section>` : '';
+  return cards ? `<section id="sec-marine" class="marine-section"><div class="section-heading"><h2>近海海况</h2></div><div class="marine-list">${cards}</div><p class="section-note">乘船、潜水请以当天码头和景区通知为准。</p></section>` : '';
 }
 
 // ---- 朝晚霞机会（3 天） ---------------------------------------------------
@@ -716,10 +681,7 @@ function sunsetMetaOf(day, mode) {
 }
 function renderSunsetCard(day, index, mode, currentDate) {
   const event = sunsetMetaOf(day, mode);
-  const other = sunsetMetaOf(day, mode === 'sunrise' ? 'sunset' : 'sunrise');
   const active = day.date === currentDate;
-  const otherWord = mode === 'sunrise' ? '晚霞' : '朝霞';
-  const otherLine = other && other.available ? `<span class="sunset-alt">${otherWord} ${other.score}</span>` : '';
   const dayWord = index === 0 ? '今天' : dateLabel(day.date);
   if (!event || !event.available) {
     return `<div class="sunset-card unavailable" aria-disabled="true">
@@ -730,7 +692,7 @@ function renderSunsetCard(day, index, mode, currentDate) {
   return `<button type="button" class="sunset-card ${event.level}${active ? ' active' : ''}" data-select-date="${day.date}" aria-pressed="${active}" aria-label="查看 ${dateLabel(day.date)} 的 ${event.modeLabel}判断：${event.label} ${event.score} 分" style="${sunsetColorVars(event.color.hex, '#5b6373')}">
     <span class="sunset-day">${dayWord}</span>
     <span class="sunset-score"><b>${event.score}</b><small>分</small></span>
-    <span class="sunset-verdict"><strong>${escapeText(event.label)}</strong><span>${escapeText(event.window.startLabel)}–${escapeText(event.window.endLabel)}</span>${otherLine}</span>
+    <span class="sunset-verdict"><strong>${escapeText(event.label)}</strong><span>${escapeText(event.window.startLabel)}–${escapeText(event.window.endLabel)}</span></span>
     <span class="sunset-swatch" aria-hidden="true"></span>
   </button>`;
 }
@@ -744,7 +706,9 @@ function renderSunsetDetail(day, mode) {
   const tile = (label, value, note, tone = '') =>
     `<div class="sunset-metric ${tone}"><span>${label}</span><strong>${value}</strong><small>${note}</small></div>`;
   return `<div class="sunset-detail">
-    <div class="sunset-metrics">
+    <details class="forecast-more" id="sunset-parameters">
+      <summary>霞光预报依据</summary>
+      <div class="sunset-metrics">
       ${tile('云底高度', clearSky ? '—' : `${event.cloudBaseKm} km`, escapeText(event.cloudBaseSource))}
       ${tile('云幕距离', event.boundaryCapped ? `${event.boundaryKm} km+` : `${event.boundaryKm} km`, event.boundaryScanned ? '沿太阳方向逐点扫描' : '按总云量折算')}
       ${tile('可照距离', clearSky ? '—' : `${event.glowReachKm} km`, '低角度阳光能照到该云底的最远距离')}
@@ -752,14 +716,15 @@ function renderSunsetDetail(day, mode) {
       ${tile('云幕高度角', event.boundaryCapped ? '—' : elevationText, event.boundaryCapped ? '扫描范围内无成片云' : (event.hasLocal ? '本地头顶在可照区内' : '本地头顶未被照亮'))}
       ${tile(`${event.modeLabel}时段`, `${event.window.startLabel}–${event.window.endLabel}`, `${event.mode === 'sunrise' ? '日出' : '日落'} ${event.timeLabel} · 约${event.window.durationMin}分钟`, 'sunset-time')}
     </div>
+      <ul class="sunset-notes">${event.notes.map((note) => `<li>${escapeText(note)}</li>`).join('')}</ul>
+    </details>
     <div class="sunset-aside">
       <div class="sunset-color">
         <span class="sunset-chip" style="${sunsetColorVars(event.color.hex, '#5b6373')}" aria-hidden="true"><i></i></span>
-        <div><strong>${escapeText(event.color.name)}</strong><small>云面反射色 · ${escapeText(event.color.tone)}</small></div>
+        <div><strong>${escapeText(event.color.name)}</strong><small>${event.mode === 'sunrise' ? '日出' : '日落'} ${event.timeLabel} · 约 ${event.window.durationMin} 分钟</small></div>
       </div>
-      ${event.rain.penalty > 0 ? `<p class="sunset-rain">${escapeText(event.rain.label)} · 雨幕扣 ${event.rain.penalty} 分</p>` : ''}
+      ${event.rain.penalty > 0 ? `<p class="sunset-rain">${escapeText(event.rain.label)}</p>` : ''}
     </div>
-    <ul class="sunset-notes">${event.notes.map((note) => `<li>${escapeText(note)}</li>`).join('')}</ul>
   </div>`;
 }
 function renderSunsetSection(sunset, currentDate, mode) {
@@ -777,10 +742,9 @@ function renderSunsetSection(sunset, currentDate, mode) {
   return `
   <section id="sec-sunset" class="sunset-section" aria-label="朝晚霞机会">
     <div class="section-heading sunset-heading">
-      <div><p class="section-kicker">SUNSET · SUNRISE</p><h2>${activeWord}机会</h2></div>
+      <h2>${activeWord}机会</h2>
       <div class="sky-switch sunset-switch" role="group" aria-label="朝霞 / 晚霞切换">${buttons}</div>
     </div>
-    <p class="sunset-note">最近 ${dates.length} 天，逐日给出染色时段与云面颜色。</p>
     <div class="sunset-days" role="group" aria-label="逐日${activeWord}机会">${dates.map((date, index) => renderSunsetCard(sunset.days[date], index, activeMode, currentDay.date)).join('')}</div>
     ${renderSunsetDetail(currentDay, activeMode)}
   </section>`;
@@ -795,9 +759,7 @@ function escapeText(text) {
 function regionTexts() {
   if (typeof REGION_TEXTS !== 'undefined' && CURRENT_REGION && REGION_TEXTS[CURRENT_REGION]) return REGION_TEXTS[CURRENT_REGION];
   return {
-    skyNote: '海边天色重点看低云与中云，点击或悬停图表查看逐小时详情；高云仅供参考，不影响出行判断。浅色带为 08:00–18:00 白天时段。',
-    seaTip: '海边天色重点看低云与中云，高云仅供参考。',
-    regionNotice: '当前查看海南以外的探索地点，海况模块已按位置自动适配，出行请以当地气象台通知为准。',
+    regionNotice: '当前地点在海南省外，请留意当地气象预警。',
   };
 }
 function renderWeatherApp(bundle, destination, requestedDays, selectedDate, ui = {}) {
@@ -826,12 +788,12 @@ function renderWeatherApp(bundle, destination, requestedDays, selectedDate, ui =
   const selected = days.find((day) => day.date === currentDate);
   const skyView = ui.skyView === 'forecast' ? 'forecast' : 'ec';
   const skyIndex = ui.skyIndex;
-  const farNotice = requestedDays > 7 ? '<p class="notice">第 8 天及以后仅适合作趋势参考，临近出行请再次更新。</p>' : '';
+  const farNotice = requestedDays > 7 ? '<p class="notice">第 8 天起仅看趋势，出行前请再确认。</p>' : '';
   const regionNotice = destination.outOfRegion ? `<p class="notice">${regionTexts().regionNotice}</p>` : '';
   const aiAnalysis = ui.aiAnalyses && ui.aiAnalyses[currentDate];
   const aiAnimate = !!aiAnalysis && !(ui.aiSeenDates && ui.aiSeenDates.has(currentDate));
   // 朝晚霞机会：与全站同一套选点/选日逻辑，数据只取最近 3 天（js/sunset.js 内限定的 DAY_LIMIT）
   const sunset = typeof Sunset !== 'undefined' ? Sunset.build(bundle, destination, dates) : null;
   const sunsetSection = renderSunsetSection(sunset, currentDate, ui.sunsetMode);
-  return `${regionNotice}${farNotice}${renderDayRail(days, currentDate)}${renderEcHero(selected, selected.assessment, destination, aiAnalysis, aiAnimate, ui.aiStatus)}${renderEcMetrics(selected.assessment)}${renderSkySection(cloudSeries, dates, skyView, skyIndex, sunTimes, tempMap)}${sunsetSection}${renderCrossModel(selected.assessment)}${renderForecastCards(days, currentDate, cloudCurves)}${renderMarineCards(marineNearby ? bundle.marine : null, destination)}`;
+  return `${regionNotice}${farNotice}${renderDayRail(days, currentDate)}${renderEcHero(selected, selected.assessment, destination, aiAnalysis, aiAnimate, ui.aiStatus)}${renderEcMetrics(selected.assessment)}${renderSkySection(cloudSeries, dates, skyView, skyIndex, sunTimes, tempMap)}${sunsetSection}${renderForecastCards(days, currentDate, cloudCurves)}${renderMarineCards(marineNearby ? bundle.marine : null, destination)}${renderCrossModel(selected.assessment)}`;
 }

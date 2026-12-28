@@ -204,9 +204,6 @@
       <!-- 极简透明状态控制带：零厚重边框，把上半屏天空完全留给主结论 -->
       <section class="ambient-strip" aria-label="视图与范围控制">
         <div class="ambient-strip-left">
-          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>WEATHER INTELLIGENCE · HAINAN</p>
-          <span class="strip-sep" aria-hidden="true">·</span>
-          <p class="intro-copy">看见晴天，再出发</p>
           <button type="button" id="return-hainan-btn" class="return-home-btn hidden">↩ 回到海南</button>
           <p class="source-status" id="data-status" role="status"><span class="status-dot" aria-hidden="true"></span><span class="status-text">同步中</span></p>
         </div>
@@ -243,12 +240,11 @@
         </div>
       </div>
 
-      <div id="loading" class="loading hidden" role="status"><span class="spinner"></span>正在汇集最新模型数据</div>
+      <div id="loading" class="loading hidden" role="status"><span class="spinner"></span>正在更新天气</div>
       <section id="result" class="result" aria-live="polite"></section>
     </main>
 
     <footer class="footer">
-      <p>以 ECMWF（EC）为主判断：EC 集合晴好率是 51 个成员满足页面条件的比例，GFS、JMA、CMA 仅作交叉验证，模型分歧不是历史准确率证明。</p>
       <p>台风、大风、暴雨、乘船与涉海活动，请以当地气象台、码头和景区通知为准。</p>
     </footer>
   </div>
