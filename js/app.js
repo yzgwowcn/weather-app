@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const REGION_STORAGE_KEY = 'regionMode';
-  const state = { region: readRegion(), dest: null, days: DEFAULT_DAYS, bundle: null, selectedDate: null, skyView: 'ec', skyIndex: null, cloudPick: null, sunsetMode: 'sunset', sceneTime: 'auto', customDest: null, aiAnalyses: {}, aiStatus: 'idle', aiSeenDates: new Set() };
+  const state = { region: readRegion(), dest: null, days: DEFAULT_DAYS, bundle: null, selectedDate: null, skyView: 'ec', skyIndex: null, cloudPick: null, sunsetMode: 'sunset', sceneTime: 'auto', sceneHour: null, sceneSource: null, customDest: null, aiAnalyses: {}, aiStatus: 'idle', aiSeenDates: new Set() };
   state.dest = currentDestinations()[0];
   const destListEl = document.getElementById('dest-list');
   const daysGroupEl = document.getElementById('days-group');
@@ -48,6 +48,9 @@
   const mapCancelEl = document.getElementById('map-cancel');
   let searchItems = [];
   let requestSeq = 0;
+  let loadedDest = null;
+  let queriedDest = null;
+  let queriedDay = null;
   let abortController = null;
   let typingTimer = null;
   let activePopoverTab = state.region;
@@ -246,13 +249,42 @@
   }
 
   // 驱动动态光影地平线背景：随「地区（海湾/山峦）× 天气 × 时间」平滑变化
+  function markSceneTime() {
+    sceneTimeGroupEl?.querySelectorAll('[data-scene-time]').forEach((item) => {
+      const active = !state.sceneHour && item.dataset.sceneTime === state.sceneTime;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-pressed', String(active));
+    });
+    syncPillGlider(sceneTimeGroupEl, { key: 'scene', animate: true });
+  }
+
+  function selectSceneHour(hit, source) {
+    if (!hit?.dataset.time || loadedDest !== state.dest) return;
+    const date = hit.dataset.time.slice(0, 10);
+    const dates = state.bundle.forecast.daily.time;
+    if (!dates.includes(date)) return;
+    state.sceneHour = hit.dataset.time;
+    state.sceneSource = source;
+    state.sceneTime = 'auto';
+    markSceneTime();
+    if (date !== (state.selectedDate || dates[0])) {
+      state.selectedDate = date;
+      renderResult({ stable: true });
+    } else {
+      syncAtmosphere();
+    }
+  }
+
   function syncAtmosphere() {
     if (!window.Atmosphere || typeof window.Atmosphere.update !== 'function') return;
     const isCoastal = !!(state.dest && state.dest.marine);
     const mood = document.body.dataset.mood || 'sunny';
     const cloud = document.body.dataset.cloud || 'clear';
     let resolvedTime = state.sceneTime;
-    if (resolvedTime === 'auto') {
+    if (state.sceneHour) {
+      const hour = Number(state.sceneHour.slice(11, 13));
+      resolvedTime = hour < 5 || hour >= 20 ? 'night' : hour < 8 ? 'dawn' : hour < 16 ? 'day' : 'golden';
+    } else if (resolvedTime === 'auto') {
       const dates = state.bundle?.forecast?.daily?.time || [];
       const isFutureDay = state.selectedDate && dates.length && state.selectedDate !== dates[0];
       resolvedTime = isFutureDay ? 'day' : window.Atmosphere.detectBeijingTime();
@@ -263,6 +295,11 @@
       mood,
       cloud,
     });
+    if (loadedDest !== state.dest || !state.bundle) return;
+    const intensity = Number(resultEl.querySelector('[data-mood]')?.dataset.thunderIntensity);
+    SeaBackground.sync(state, ['rain', 'storm', 'thunder'].includes(mood)
+      ? { lightning: mood === 'thunder', intensity: Number.isFinite(intensity) ? intensity : 0.5 }
+      : null);
   }
 
   function switchRegion(next, destId) {
@@ -402,11 +439,6 @@
     });
   }
 
-  function dateStr(offsetDays) {
-    const date = new Date();
-    date.setDate(date.getDate() + offsetDays);
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  }
   function escapeHtml(text) {
     return String(text).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   }
@@ -467,7 +499,7 @@
         const next = button.dataset.id === 'custom' ? { ...state.customDest } : currentDestinations().find((dest) => dest.id === button.dataset.id);
         if (!next) return;
         const changed = !state.dest || state.dest.id !== next.id || state.dest.name !== next.name;
-        state.dest = next;
+        if (changed) state.dest = next;
         renderDestButtons(true);
         if (changed) {
           const dir = prevIdx !== -1 && nextIdx !== -1 && nextIdx !== prevIdx
@@ -624,14 +656,6 @@
     const cloudBand = resultEl.querySelector('[data-cloud]')?.dataset.cloud;
     if (cloudBand) document.body.dataset.cloud = cloudBand;
     syncAtmosphere();
-    // 雨滴特效：rain/storm/thunder 启动（thunder 额外开闪电，强度随雷暴数据）；reduced-motion 不启动
-    if (mood === 'rain' || mood === 'storm' || mood === 'thunder') {
-      const heroEl = resultEl.querySelector('[data-mood]');
-      const intensity = Number(heroEl?.dataset.thunderIntensity);
-      RainFX.start({ lightning: mood === 'thunder', intensity: Number.isFinite(intensity) ? intensity : 0.5 });
-    } else {
-      RainFX.stop();
-    }
     const newScroll = resultEl.querySelector('.sky-view-pane:not([hidden]) .sky-scroll');
     if (newScroll) {
       newScroll.scrollLeft = scrollLeft;
@@ -849,8 +873,18 @@
       applyDayAccess();
       syncPillGlider(daysGroupEl, { key: 'days', animate: false });
     }
-    const start = dateStr(0);
-    const end = dateStr(state.days - 1);
+    const start = SeaBackground.today();
+    const end = SeaBackground.today(state.days - 1);
+    queriedDay = start;
+    if (queriedDest !== state.dest) {
+      queriedDest = state.dest;
+      loadedDest = null;
+      state.selectedDate = state.sceneHour = state.sceneSource = null;
+      state.sceneTime = 'auto';
+      markSceneTime();
+      SeaBackground.reset(state.dest);
+      syncAtmosphere();
+    }
     const seq = ++requestSeq;
     // 并发控制：取消上一次未完成的查询，仅最新一次结果可写入
     abortController?.abort();
@@ -872,7 +906,12 @@
     }
     if (seq !== requestSeq) return; // 过期响应丢弃
     state.bundle = bundle;
-    state.selectedDate = null;
+    loadedDest = state.dest;
+    if (!bundle.forecast?.daily?.time?.includes(state.selectedDate || start) ||
+        (state.sceneHour && !bundle.forecast?.daily?.time?.includes(state.sceneHour.slice(0, 10)))) {
+      state.selectedDate = state.sceneHour = state.sceneSource = null;
+      markSceneTime();
+    }
     state.skyIndex = null;
     state.cloudPick = null;
     state.aiAnalyses = {};
@@ -1006,12 +1045,8 @@
         const btn = e.target.closest('[data-scene-time]');
         if (!btn) return;
         state.sceneTime = btn.dataset.sceneTime || 'auto';
-        sceneTimeGroupEl.querySelectorAll('[data-scene-time]').forEach((item) => {
-          const active = item === btn;
-          item.classList.toggle('active', active);
-          item.setAttribute('aria-pressed', String(active));
-        });
-        syncPillGlider(sceneTimeGroupEl, { key: 'scene', animate: true });
+        state.sceneHour = state.sceneSource = null;
+        markSceneTime();
         syncAtmosphere();
       });
     }
@@ -1129,6 +1164,7 @@
         const switchEl = viewBtn.closest('.sky-switch');
         gliderMemory.set('sky-switch', readGlider(switchEl, 'sky-switch'));
         state.skyView = nextView;
+        if (state.sceneHour) state.sceneSource = nextView;
         renderResult({ stable: true, transition: 'sky' });
         return;
       }
@@ -1147,7 +1183,9 @@
       const dates = state.bundle?.forecast?.daily?.time || [];
       const prevDate = state.selectedDate || dates[0] || '';
       const nextDate = target.dataset.selectDate;
-      if (nextDate === prevDate) return;
+      if (nextDate === prevDate && !state.sceneHour) return;
+      state.sceneHour = state.sceneSource = state.cloudPick = null;
+      markSceneTime();
       const transition = nextDate > prevDate ? 'date-next' : 'date-prev';
       state.selectedDate = nextDate;
       state.skyIndex = null;
@@ -1169,11 +1207,13 @@
       if (cloudChart && state.cloudPick == null && (!event.relatedTarget || !cloudChart.contains(event.relatedTarget))) hideCloudCursor(cloudChart);
     });
     // 触控/点击选中时刻：持久化准星并直接显示详情（不整页重渲染，移动端点击即见）
-    resultEl.addEventListener('pointerdown', (event) => {
+    resultEl.addEventListener('click', (event) => {
+      if (resultEl.inert) return;
       const hit = event.target.closest('.sky-hit');
       if (hit && state.bundle) {
         state.skyIndex = Number(hit.dataset.index);
         updateSkyCursor(hit.closest('[data-sky-chart]'), hit);
+        selectSceneHour(hit, state.skyView);
         return;
       }
       const cloudHit = event.target.closest('.cloud-hit');
@@ -1181,6 +1221,7 @@
         const cloudChart = cloudHit.closest('[data-cloud-chart]');
         state.cloudPick = { date: cloudChart.dataset.date, index: Number(cloudHit.dataset.index) };
         updateCloudCursor(cloudChart, cloudHit);
+        selectSceneHour(cloudHit, 'forecast');
       }
     });
     // 键盘焦点：左右方向键在小时刻度间移动（天空剖面与云量曲线）
@@ -1201,6 +1242,7 @@
         const scroll = skyChart.closest('.sky-scroll');
         scroll.scrollLeft = Math.max(0, Number(hit.dataset.x) - scroll.clientWidth / 2);
         updateSkyCursor(skyChart, hit);
+        selectSceneHour(hit, state.skyView);
         return;
       }
       const cloudChart = event.target.closest('[data-cloud-chart]');
@@ -1211,6 +1253,7 @@
         const current = state.cloudPick && state.cloudPick.date === cloudChart.dataset.date ? state.cloudPick.index : 0;
         const next = event.key === 'ArrowRight' ? Math.min(hits.length - 1, current + 1) : Math.max(0, current - 1);
         state.cloudPick = { date: cloudChart.dataset.date, index: next };
+        selectSceneHour(hits[next], 'forecast');
         renderResult();
         const newChart = resultEl.querySelector(`.cloud-chart[data-date="${state.cloudPick.date}"]`);
         newChart?.focus();
@@ -1222,6 +1265,11 @@
       }
     });
 
+    function checkDay() {
+      if (!document.hidden && queriedDay !== SeaBackground.today()) query();
+    }
+    document.addEventListener('visibilitychange', checkDay);
+    setInterval(checkDay, 60000);
     query();
   }
   document.addEventListener('DOMContentLoaded', init);

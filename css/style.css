@@ -2420,3 +2420,73 @@ body[data-luminance="dark"] .sky-scroll { background: rgba(6, 16, 32, .44); }
     animation: none !important;
   }
 }
+
+/* 海景仅接管背景。原有天气面板保留在正常文档流。 */
+#sea-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+#sea-layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#001c364d, #001b35a6 33%, #001a3252 70%, #00182544);
+  opacity: 0;
+  transition: opacity .55s;
+}
+body.sea-active:not(.sea-immersive) #sea-layer::after { opacity: 1; }
+body.sea-active #region-map { display: none; }
+body.sea-active { --glass-blur: blur(10px) saturate(1.2); }
+#sea-tools:not([hidden]), #sea-view:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 12px;
+  color: white;
+}
+#sea-tools {
+  padding: 6px 4px 0;
+  min-height: 40px;
+  justify-content: flex-end;
+}
+#sea-clock {
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 5px #01233c;
+}
+#sea-tools button, #sea-view button, #sea-caption {
+  border: 1px solid #ffffff42;
+  color: white;
+  font: inherit;
+  background: #072d46ad;
+  border-radius: 24px;
+  padding: 7px 12px;
+}
+#sea-tools button:disabled { opacity: .65; }
+#sea-tools #sea-open:not(:disabled), #sea-view button {
+  color: #093845;
+  background: #c4f7f3;
+  font-weight: 600;
+}
+#sea-view {
+  position: fixed;
+  inset: auto 12px max(18px, env(safe-area-inset-bottom));
+  justify-content: center;
+  z-index: 55;
+}
+#sea-caption { max-width: 100%; overflow-wrap: anywhere; }
+body.sea-immersive { overflow: hidden; }
+body.sea-immersive .site-header, body.sea-immersive .page-shell { visibility: hidden; }
+html:has(.sea-immersive)::before { opacity: 0; }
+@media (max-width: 600px) {
+  #sea-tools { padding-inline: 0; }
+  #sea-tools button { min-height: 34px; padding-inline: 9px; }
+  #sea-clock { font-size: 11px; }
+  body.sea-active { --glass-blur: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sea-layer::after { transition: none; }
+}

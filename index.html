@@ -29,6 +29,11 @@
     })();
   </script>
   <canvas id="atmosphere-layer" aria-hidden="true"></canvas>
+  <div id="sea-layer" aria-hidden="true"></div>
+  <div id="sea-view" hidden>
+    <span id="sea-caption"></span>
+    <button type="button" id="sea-back">返回天气</button>
+  </div>
   <canvas id="rain-layer" aria-hidden="true"></canvas>
   <!-- 区域示意地图背景：保留为极轻氛围层，由 js/region-map.js 控制 -->
   <div id="region-map" aria-hidden="true">
@@ -208,10 +213,10 @@
         <div class="ambient-strip-right">
           <div class="scene-time-group" id="scene-time-group" role="group" aria-label="背景天色时段示意">
             <button type="button" class="scene-time-btn active" data-scene-time="auto" aria-pressed="true" title="随北京时间与所选日期自动示意">自动</button>
-            <button type="button" class="scene-time-btn" data-scene-time="dawn" aria-pressed="false">晨曦</button>
-            <button type="button" class="scene-time-btn" data-scene-time="day" aria-pressed="false">晴昼</button>
+            <button type="button" class="scene-time-btn" data-scene-time="dawn" aria-pressed="false">日出</button>
+            <button type="button" class="scene-time-btn" data-scene-time="day" aria-pressed="false">白昼</button>
             <button type="button" class="scene-time-btn" data-scene-time="golden" aria-pressed="false">日落</button>
-            <button type="button" class="scene-time-btn" data-scene-time="night" aria-pressed="false">星夜</button>
+            <button type="button" class="scene-time-btn" data-scene-time="night" aria-pressed="false">夜间</button>
           </div>
           <div id="days-group" class="days-group" role="group" aria-label="选择预报范围">
             <button type="button" class="days-btn" data-days="3">3天</button>
@@ -223,6 +228,13 @@
           <button id="query-btn" class="query-btn" type="button" title="刷新最新模型数据" aria-label="更新判断">↻</button>
         </div>
       </section>
+      <div id="sea-tools" hidden role="group" aria-label="海景设置">
+        <span id="sea-clock"></span>
+        <button type="button" id="sea-power">轻量背景</button>
+        <button type="button" id="sea-motion" hidden>体感</button>
+        <button type="button" id="sea-center" hidden>回正</button>
+        <button type="button" id="sea-open" disabled>看海</button>
+      </div>
       <div class="fav-inline-wrap">
         <span id="fav-msg" class="fav-msg" role="status"></span>
         <div id="fav-edit" class="fav-edit">
@@ -419,6 +431,7 @@
   <script defer src="js/render.js"></script>
   <script defer src="js/atmosphere.js"></script>
   <script defer src="js/rain.js"></script>
+  <script defer src="js/sea-background.js"></script>
   <script defer src="js/app.js"></script>
   <script defer src="js/region-map.js"></script>
   <script defer src="vendor/lottie.min.js"></script>
