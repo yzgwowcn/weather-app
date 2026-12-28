@@ -8,3 +8,5 @@
 *.gif binary
 *.ico binary
 *.webp binary
+
+vendor/seawave/*.mjs linguist-vendored=true

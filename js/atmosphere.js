@@ -185,6 +185,7 @@
   let lastFrame = 0;
   let elapsed = 0;
   let reducedMotion = false;
+  let suspended = false;
 
   let state = { scene: 'coastal', time: 'day', mood: 'sunny', cloud: 'clear' };
   let cur = targetPalette('day', 'sunny', 'clear');
@@ -504,21 +505,27 @@
     sceneBlend = sceneTarget;
     resize();
     window.addEventListener('resize', resize, { passive: true });
-    if (!reducedMotion) {
+    schedule();
+    document.addEventListener('visibilitychange', schedule);
+  }
+
+  function schedule() {
+    if (!ctx || document.hidden || reducedMotion || suspended) {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+    } else if (!rafId) {
       lastFrame = performance.now();
       rafId = requestAnimationFrame(tick);
     }
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-      } else if (!reducedMotion && !rafId) {
-        lastFrame = performance.now();
-        rafId = requestAnimationFrame(tick);
-      }
-    });
   }
 
   window.Atmosphere = {
+    setSuspended(value) {
+      if (suspended === value) return;
+      suspended = value;
+      if (!suspended) draw(1);
+      schedule();
+    },
     update: applyState,
     detectBeijingTime,
     getState: () => ({ ...state }),

@@ -30,8 +30,8 @@ const API = (() => {
   const MARINE_DAILY = 'wave_height_max,wave_period_max,swell_wave_height_max,swell_wave_period_max';
 
   // ---- 用户侧缓存：同一地点 + 预报范围短时间重复查询，先查模型是否更新（meta 不计配额），未更新直接读缓存 ----
-  // v3：新增沿太阳方位云量扫描与气溶胶请求，旧缓存形状作废
-  const CACHE_PREFIX = 'omCache:v3:';
+  // v4：海南查询在综合预报中附带当前天气，供海景使用。
+  const CACHE_PREFIX = 'omCache:v4:';
   const CACHE_MAX_KEYS = 8;            // 最多保留 8 个地点的缓存，超出删最旧
   const CACHE_STALE_LIMIT_MS = 6 * 3600 * 1000; // meta 查询失败兜底：缓存超 6 小时强制重新请求
 
@@ -95,8 +95,9 @@ const API = (() => {
     return { latitude: lat, longitude: lon, start_date: startDate, end_date: endDate, timezone: TIMEZONE };
   }
 
-  function fetchForecast(lat, lon, startDate, endDate, signal) {
-    return safeRequest(`${FORECAST_URL}?${query({ ...baseParams(lat, lon, startDate, endDate), hourly: HOURLY, daily: DAILY })}`, '综合预报', signal);
+  const SEA_CURRENT = 'weather_code,cloud_cover,cloud_cover_low,wind_speed_10m,visibility,precipitation';
+  function fetchForecast(lat, lon, startDate, endDate, signal, marine) {
+    return safeRequest(`${FORECAST_URL}?${query({ ...baseParams(lat, lon, startDate, endDate), hourly: HOURLY, daily: DAILY, ...(marine ? { current: SEA_CURRENT } : {}) })}`, '综合预报', signal);
   }
   function fetchDeterministic(id, lat, lon, startDate, endDate, signal) {
     const model = MODEL_ENDPOINTS[id];
@@ -233,7 +234,7 @@ const API = (() => {
   async function fetchBundleFresh(destination, startDate, endDate, signal, sunBearings) {
     const { lat, lon, marine } = destination;
     const [forecast, ecmwf, gfs, jma, cma, ensembleEcmwf, ensembleGfs, marineData, metaEcmwf, metaGfs, metaJma, metaCma, aerosol, sunPath] = await Promise.all([
-      fetchForecast(lat, lon, startDate, endDate, signal),
+      fetchForecast(lat, lon, startDate, endDate, signal, marine),
       fetchDeterministic('ecmwf', lat, lon, startDate, endDate, signal),
       fetchDeterministic('gfs', lat, lon, startDate, endDate, signal),
       fetchDeterministic('jma', lat, lon, startDate, endDate, signal),
